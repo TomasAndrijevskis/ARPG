@@ -6,6 +6,8 @@
 #include "CombatComponent_Base.generated.h"
 
 
+class AARPG_Character_Base;
+
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnAttackPerformed, float);
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
@@ -16,19 +18,28 @@ class COURSE_ARPG_API UCombatComponent_Base : public UActorComponent
 public:	
 	
 	UFUNCTION(BlueprintCallable)//character's class
-	virtual void ComboAttack();
+	virtual void PlayerComboAttack();
 
+	UFUNCTION()
+	virtual void EnemyComboAttack();
+
+	UFUNCTION()
+	virtual void EnemyRandomAttack();
+	
 	UFUNCTION(BlueprintCallable)//anim instance class
 	void HandleResetAttack();
 
 	void SetCanAttack(bool CanAttack);
 	
 	virtual void SpawnProjectile(){};
-	
-	FOnAttackPerformed OnAttackPerformedDelegate;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	bool bCanAttack = true;
+
+	UPROPERTY()
+	float AnimDuration;
+
+	FOnAttackPerformed OnAttackPerformedDelegate;
 	
 protected:
 	
@@ -40,10 +51,10 @@ protected:
 	TArray<UAnimMontage*> AttackAnimations;
 
 	UPROPERTY()
-	ACharacter* CharacterRef;
+	AARPG_Character_Base* CharacterRef;
 
 	UPROPERTY(VisibleAnywhere)
-	int ComboCounter = 0;
+	int32 ComboCounter = 0;
 	
 	UPROPERTY(EditAnywhere)
 	float AttackCost = 5.0f;

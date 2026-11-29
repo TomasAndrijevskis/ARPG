@@ -6,51 +6,74 @@
 #include "Kismet/KismetMathLibrary.h"
 
 
-void UCombatComponent_LongRange::ComboAttack()
+
+void UCombatComponent_LongRange::BeginPlay()
+{
+	Super::BeginPlay();
+	if (BaseProjectileClass) CurrentProjectileClass = BaseProjectileClass;
+}
+
+
+void UCombatComponent_LongRange::PlayerComboAttack()
 {
 	if (!HasEnoughResource() || !bCanAttack) return;
-	Super::ComboAttack();
+	Super::PlayerComboAttack();
 	CharacterRef->PlayAnimMontage(AttackAnimations[ComboCounter]);
 }
 
 
 void UCombatComponent_LongRange::SpawnProjectile()
 {
-	AMainCharacter_Base* PlayerRef = Cast<AMainCharacter_Base>(CharacterRef);
-	if (!PlayerRef || !GetOwner() || !CurrentProjectileClass) return;
+	if (!GetOwner() || !CurrentProjectileClass) return;
 	OnAttackPerformedDelegate.Broadcast(AttackCost);
 	FVector SpawnLocation;
 	FVector TargetLocation;
-	GetLocations(SpawnLocation, TargetLocation, PlayerRef);
+	GetLocations(SpawnLocation, TargetLocation);
 	const FRotator SpawnRotation = UKismetMathLibrary::FindLookAtRotation(SpawnLocation, TargetLocation);
-	AProjectile_Base* Projectile = GetWorld()->SpawnActor<AProjectile_Base>(CurrentProjectileClass, SpawnLocation, SpawnRotation);
-	if (!Projectile) return;
-	Projectile->SetProjectileOwner(GetOwner());
-	Projectile->SetParams(GetDamage(), AliveTime, PlayerRef->GetElementalDamageModificator());
-	Projectile->StartAliveTimer();
+	if (AProjectile_Base* Projectile = GetWorld()->SpawnActor<AProjectile_Base>(CurrentProjectileClass, SpawnLocation, SpawnRotation))
+	{
+		Projectile->SetProjectileOwner(GetOwner());
+		Projectile->SetParams(GetDamage(), AliveTime);
+		Projectile->StartAliveTimer();
+	}
 }
 
 
-void UCombatComponent_LongRange::GetLocations(FVector& SpawnLocation, FVector& TargetLocation, AMainCharacter_Base* PlayerRef)
+void UCombatComponent_LongRange::GetLocations(FVector& SpawnLocation, FVector& TargetLocation) const
 {
-	if (!PlayerRef) return;
-	USceneComponent* SpawnPointComp = Cast<USceneComponent>(GetOwner()->GetDefaultSubobjectByName(ComponentName));
-	if (!SpawnPointComp) return;
-	SpawnLocation = SpawnPointComp->GetComponentLocation();
-	TargetLocation = PlayerRef->GetTargetLocation(1000.f);
+	if (CharacterRef)
+	{
+		if (USceneComponent* SpawnPointComp = Cast<USceneComponent>(GetOwner()->GetDefaultSubobjectByName(ComponentName)))
+		{
+			SpawnLocation = SpawnPointComp->GetComponentLocation();
+			TargetLocation = CharacterRef->GetTargetLocation(1000.f);
+		}
+	}
 }
 
 
 float UCombatComponent_LongRange::GetDamage()
 {
-	AMainCharacter_Base* PlayerRef = Cast<AMainCharacter_Base>(CharacterRef);
-	if (!PlayerRef) return 0;
-	TSubclassOf<UDamageTypeBase> DamageType = PlayerRef->GetDamageType();
-	if (DamageType == UPhysicalDamageType::StaticClass()) return PlayerRef->GetPhysicalDamage();
-	return PlayerRef->GetMagicalDamage();
+	if (IFighter* OwnerRef = Cast<IFighter>(CharacterRef))
+	{
+		TSubclassOf<UDamageTypeBase> DamageType = OwnerRef->GetDamageType();
+		if (DamageType == UPhysicalDamageType::StaticClass()) return OwnerRef->GetPhysicalDamage();
+		return OwnerRef->GetMagicalDamage();
+	}
+	return 0.f;
 }
 
 
-void UCombatComponent_LongRange::ChangeProjectileClass(TSubclassOf<AActor> &NewProjectileClass){CurrentProjectileClass = NewProjectileClass;}
+float UCombatComponent_LongRange::GetElementalDamageModificator() const
+{
+	if (IFighter* OwnerRef = Cast<IFighter>(CharacterRef))
+	{
+		return OwnerRef->GetElementalDamageModificator();
+	}
+	return 0.f;
+}
+
+
+void UCombatComponent_LongRange::ChangeProjectileClass(const TSubclassOf<AActor> &NewProjectileClass){CurrentProjectileClass = NewProjectileClass;}
 
 void UCombatComponent_LongRange::RevertBaseProjectileClass(){CurrentProjectileClass = BaseProjectileClass;}

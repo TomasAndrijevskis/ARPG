@@ -13,5 +13,5 @@ class COURSE_ARPG_API UCombatComponent_CloseRange : public UCombatComponent_Base
 	
 public:
 
-	virtual void ComboAttack() override;
+	virtual void PlayerComboAttack() override;
 };

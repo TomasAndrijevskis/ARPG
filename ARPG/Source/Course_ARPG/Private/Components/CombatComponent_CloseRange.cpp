@@ -1,12 +1,12 @@
 
 #include "Components/CombatComponent_CloseRange.h"
-#include "GameFramework/Character.h"
+#include "Characters/ARPG_Character_Base.h"
 
 
-void UCombatComponent_CloseRange::ComboAttack()
+void UCombatComponent_CloseRange::PlayerComboAttack()
 {
 	if (!HasEnoughResource() || !bCanAttack) return;
-	Super::ComboAttack();
+	Super::PlayerComboAttack();
 	CharacterRef->PlayAnimMontage(AttackAnimations[ComboCounter]);
 	OnAttackPerformedDelegate.Broadcast(AttackCost);
 }

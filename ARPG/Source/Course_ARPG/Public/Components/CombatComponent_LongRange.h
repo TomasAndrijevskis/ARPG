@@ -15,19 +15,25 @@ class COURSE_ARPG_API UCombatComponent_LongRange : public UCombatComponent_Base
 
 public:
 
-	virtual void ComboAttack() override;
+	virtual void PlayerComboAttack() override;
 
-	void ChangeProjectileClass(TSubclassOf<AActor> &NewProjectileClass);
+	void ChangeProjectileClass(const TSubclassOf<AActor> &NewProjectileClass);
 
 	void RevertBaseProjectileClass();
 	
 	virtual void SpawnProjectile() override;
+
+protected:
+
+	virtual void BeginPlay() override;
 	
 private:
 
-	void GetLocations(FVector& SpawnLocation, FVector& TargetLocation, AMainCharacter_Base* PlayerRef);
+	void GetLocations(FVector& SpawnLocation, FVector& TargetLocation) const;
 
 	float GetDamage();
+
+	float GetElementalDamageModificator() const;
 	
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<AActor> BaseProjectileClass;
@@ -36,13 +42,10 @@ private:
 	TSubclassOf<AActor> CurrentProjectileClass;
 	
 	UPROPERTY(EditAnywhere)
-	FName ComponentName; //ProjectileSpawnLocation
+	FName ComponentName = FName("ProjectileSpawnLocation");
 
 	UPROPERTY(EditAnywhere)
 	float AliveTime = 3.0f;
-	
-	UPROPERTY()
-	USkeletalMeshComponent* SkeletalMeshComp;
 	
 	FTimerHandle ProjectileTimerHandle;
 };
