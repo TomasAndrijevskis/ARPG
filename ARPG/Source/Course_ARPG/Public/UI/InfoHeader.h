@@ -15,12 +15,12 @@ class COURSE_ARPG_API UInfoHeader : public UUserWidget
 	GENERATED_BODY()
 
 public:
-
-	UFUNCTION()
-	void InitializeInfoHeader(const int Value);
-
-	UFUNCTION()
+	
 	void SetPointsAmount(const int NewAmount);
+
+protected:
+
+	virtual void NativeConstruct() override;
 	
 private:
 

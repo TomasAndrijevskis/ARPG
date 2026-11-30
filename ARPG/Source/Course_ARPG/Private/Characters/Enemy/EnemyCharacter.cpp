@@ -166,14 +166,16 @@ float AEnemyCharacter::GetResistanceStatValue(const UDamageType* DamageType)
 
 FVector AEnemyCharacter::GetTargetLocation(float DefaultSpawnDistance)
 {
-	const FVector PlayerLocation = GetWorld()->GetFirstPlayerController()->GetPawn()->GetActorLocation();
-	const FVector ForwardDirection = GetActorForwardVector();
-	return PlayerLocation + ForwardDirection * DefaultSpawnDistance;
+	if (const APawn* Player = UGameplayStatics::GetPlayerPawn(this, 0))
+	{
+		return Player->GetActorLocation();
+	}
+	return GetActorLocation();
 }
 
 
 void AEnemyCharacter::SetInitialState(const EEnemyStates NewState){InitialState = NewState;}
-
+ 
 void AEnemyCharacter::SetCanApplyDamage(bool NewCanApplyDamage){bCanApplyDamage = NewCanApplyDamage;}
 
 UBlackboardComponent* AEnemyCharacter::GetBlackboardComp() const{return BlackboardComp;}

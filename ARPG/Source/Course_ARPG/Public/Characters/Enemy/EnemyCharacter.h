@@ -42,7 +42,7 @@ public:
 	UFUNCTION(BlueprintCallable)
 	virtual void DetectPawn(APawn* DetectedPawn, APawn* PawnToDetect, EEnemyStates NewEnemyState){};
 
-	virtual float GetAnimDuration() const override {return MeleeComp->AnimDuration;};
+	virtual float GetAnimDuration() const override {return MeleeComp ? MeleeComp->AnimDuration : 0.f;};
 	
 	virtual float GetPhysicalDamage() override;
 

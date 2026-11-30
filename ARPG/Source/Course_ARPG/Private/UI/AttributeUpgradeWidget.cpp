@@ -1,60 +1,45 @@
 
 #include "UI/AttributeUpgradeWidget.h"
 #include "Characters/Player/MainCharacter_Base.h"
+#include "Components/LevelingComponent.h"
 #include "Components/VerticalBox.h"
 #include "Kismet/GameplayStatics.h"
-#include "UI/InfoFooter.h"
 #include "UI/InfoHeader.h"
 #include "UI/AttributeUpgradeSlot.h"
 
 
-void UAttributeUpgradeWidget::NativeConstruct()
+void UAttributeUpgradeWidget::CreateUpgradeWidgetBase()
 {
-	Super::NativeConstruct();
-	Init();
-}
-
-
-void UAttributeUpgradeWidget::Init()
-{
-	UE_LOG(LogTemp, Error, TEXT("UAttributeUpgradeWidget::Init"))
 	AMainCharacter_Base* PlayerRef = Cast<AMainCharacter_Base>(UGameplayStatics::GetPlayerPawn(GetWorld(),0));
 	if (!PlayerRef) return;
-	UE_LOG(LogTemp, Warning, TEXT("UAttributeUpgradeWidget::Init"))
-	const int AvailablePoints = PlayerRef->GetCurrentAttributePointsAmount();
-	CreateUpgradeInfoHeader(AvailablePoints);
 	for (const auto Attribute : PlayerRef->GetAttributesArray())
 	{
 		CreateAttributesUpgradeScreen(Attribute);
 	}
-	CreateUpgradeInfoFooter();
 }
 
 
 void UAttributeUpgradeWidget::CreateAttributesUpgradeScreen(const EAttributes& Attribute)
 {
-	if (!StatUpgradeSlotClass) return;
-	UAttributeUpgradeSlot* StatUpgradeSlot = Cast<UAttributeUpgradeSlot>(CreateWidget(this, StatUpgradeSlotClass));
+	if (!AttributeUpgradeSlotClass) return;
+	UAttributeUpgradeSlot* StatUpgradeSlot = Cast<UAttributeUpgradeSlot>(CreateWidget(this, AttributeUpgradeSlotClass));
 	if (!StatUpgradeSlot) return;
 	VerticalBox_Slots->AddChild(StatUpgradeSlot);
 	StatUpgradeSlot->Init(Attribute);
 }
 
 
-void UAttributeUpgradeWidget::CreateUpgradeInfoHeader(const int Value)
+void UAttributeUpgradeWidget::HandleVisibilityChanged(ESlateVisibility Vis)
 {
-	if (!InfoHeaderWidgetClass) return;
-	UInfoHeader* InfoHeaderWidgetRef = Cast<UInfoHeader>(CreateWidget(this, InfoHeaderWidgetClass));
-	if (!InfoHeaderWidgetRef) return;
-	VerticalBox_Slots->AddChild(InfoHeaderWidgetRef);
-	InfoHeaderWidgetRef->InitializeInfoHeader(Value);
-}
-
-
-void UAttributeUpgradeWidget::CreateUpgradeInfoFooter()
-{
-	if (!InfoFooterWidgetClass) return;
-	UInfoFooter* InfoFooterWidgetRef = Cast<UInfoFooter>(CreateWidget(this, InfoFooterWidgetClass));
-	if (!InfoFooterWidgetRef) return;
-	VerticalBox_Slots->AddChild(InfoFooterWidgetRef);
+	Super::HandleVisibilityChanged(Vis);
+	if (Vis == ESlateVisibility::Visible)
+	{
+		if (const APawn* OwnerRef = GetOwningPlayer()->GetPawn())
+		{
+			if (ULevelingComponent* LevelComp = OwnerRef->FindComponentByClass<ULevelingComponent>())
+			{
+				InfoHeaderWidgetRef->SetPointsAmount(LevelComp->GetCurrentAttributePointsAmount());
+			}
+		}
+	}
 }

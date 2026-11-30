@@ -21,7 +21,7 @@ class COURSE_ARPG_API UAbilityComponent_Player : public UAbilityComponent_Base
 public:
 	
 	UFUNCTION()
-	void UpgradeAbility(int AvailablePoints);
+	void UpgradeAbility();
 
 	UFUNCTION()
 	int GetCurrentAbilityLevel() const{return CurrentAbilityLevel;}

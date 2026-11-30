@@ -34,9 +34,6 @@ class ULevelingComponent;
 class UStatusEffectsComponent;
 class UAnimInstance_Player;
 
-DECLARE_MULTICAST_DELEGATE_OneParam(FOnAttributePointsAmountChanged, const int);
-DECLARE_MULTICAST_DELEGATE_OneParam(FOnAbilityPointsAmountChange, const int);
-
 UCLASS(Blueprintable)
 class COURSE_ARPG_API AMainCharacter_Base : public AARPG_Character_Base, public IMainPlayer, public IFighter
 {
@@ -97,10 +94,6 @@ public:
 	void SetCanAttack(bool bCanAttack);
 
 	void SetCanRoll(bool bCanRoll);
-
-	int GetCurrentAttributePointsAmount() const;
-	
-	int GetCurrentAbilityPointsAmount() const;
 
 	void LoadAttributeData(TMap<EAttributes, int32> Data);
 	
@@ -175,10 +168,6 @@ public:
 	UPROPERTY(BlueprintReadOnly)
 	UAnimInstance_Player* PlayerAnimInstance;
 
-	FOnAttributePointsAmountChanged OnStatPointsAmountChangedDelegate;
-	
-	FOnAbilityPointsAmountChange OnAbilityPointsAmountChangeDelegate;
-
 protected:
 
 	virtual void BeginPlay() override;
@@ -199,12 +188,6 @@ private:
 
 	UFUNCTION()
 	void PlayHurtAnimation();
-
-	UFUNCTION()
-	void HandleStatPointsAmountChange(const int NewPoints);
-
-	UFUNCTION()
-	void HandleAbilityPointsAmountChange(const int NewPoints);
 
 	void BindDelegates();
 

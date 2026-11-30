@@ -98,26 +98,32 @@ void UAbilityComponent_Player::CreateIcon()
 }
 
 
-void UAbilityComponent_Player::UpgradeAbility(int AvailablePoints)
+void UAbilityComponent_Player::UpgradeAbility()
 {
 	if (!PlayerRef) return;
-	const int PointsRequired = GetRequiredUpgradePoints();
-	if (AvailablePoints >= PointsRequired && PointsRequired > 0)
+	if (const ULevelingComponent* LevelComp = PlayerRef->FindComponentByClass<ULevelingComponent>())
 	{
-		AvailablePoints -= PointsRequired;
-		PlayerRef->IncreaseUsedAbilityPoints(PointsRequired);
-		PlayerRef->LevelComp->SetAbilityPoints(AvailablePoints);
-		PlayerRef->LevelComp->OnAbilityPointsUpdateDelegate.Broadcast(AvailablePoints);
-		CurrentAbilityLevel++;
-		SetAbilityData(CurrentAbilityLevel);
-		if (!IsAbilityAvailable())
+		int AvailablePoints = LevelComp->GetCurrentAbilityPointsAmount();
+		if (AvailablePoints <= 0) return;
+		const int PointsRequired = GetRequiredUpgradePoints();
+		if (AvailablePoints >= PointsRequired && PointsRequired > 0)
 		{
-			SetAbilityAvailability(true);
-			OnAbilityUnlockedDelegate.Broadcast();
+			AvailablePoints -= PointsRequired;
+			PlayerRef->IncreaseUsedAbilityPoints(PointsRequired);
+			PlayerRef->LevelComp->SetAbilityPoints(AvailablePoints);
+			PlayerRef->LevelComp->OnAbilityPointsUpdateDelegate.Broadcast(AvailablePoints);
+			CurrentAbilityLevel++;
+			SetAbilityData(CurrentAbilityLevel);
+			if (!IsAbilityAvailable())
+			{
+				SetAbilityAvailability(true);
+				OnAbilityUnlockedDelegate.Broadcast();
+			}
+			UpdateAbilityDescription();
+			UpdateUpgradeDescription();
 		}
-		UpdateAbilityDescription();
-		UpdateUpgradeDescription();
 	}
+	
 }
 
 

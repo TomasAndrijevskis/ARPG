@@ -109,12 +109,9 @@ void UAbilityUpgradeSlotWidget::SetRequiredPointsText()
 void UAbilityUpgradeSlotWidget::UpgradeAbility()
 {
 	if (!PlayerRef) return;
-	int AvailablePoints = PlayerRef->GetCurrentAbilityPointsAmount();
-	if (AvailablePoints <= 0) return;
-	AbilityComp_Ref->UpgradeAbility(AvailablePoints);
+	AbilityComp_Ref->UpgradeAbility();
 	SetUpgradeButtonText(AbilityComp_Ref->IsAbilityMaxLevel());
 	SetAbilityIconEnabled();
-	
 	if (AbilityComp_Ref->IsAbilityMaxLevel())
 	{
 		Button_UpgradeAbility->SetIsEnabled(false);

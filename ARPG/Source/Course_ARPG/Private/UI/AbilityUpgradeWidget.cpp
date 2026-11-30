@@ -1,58 +1,46 @@
 
 #include "UI/AbilityUpgradeWidget.h"
 #include "Characters/Player/MainCharacter_Base.h"
+#include "Components/LevelingComponent.h"
 #include "Components/VerticalBox.h"
 #include "Kismet/GameplayStatics.h"
 #include "UI/AbilityUpgradeSlotWidget.h"
-#include "UI/InfoFooter.h"
 #include "UI/InfoHeader.h"
 
 
-void UAbilityUpgradeWidget::NativeConstruct()
-{
-	Super::NativeConstruct();
-	Init();
-}
-
-
-void UAbilityUpgradeWidget::Init()
+void UAbilityUpgradeWidget::CreateUpgradeWidgetBase()
 {
 	AMainCharacter_Base* PlayerRef = Cast<AMainCharacter_Base>(UGameplayStatics::GetPlayerPawn(GetWorld(),0));
 	if (!PlayerRef) return;
-	const int AvailablePoints = PlayerRef->GetCurrentAbilityPointsAmount();
-	CreateUpgradeInfoHeader(AvailablePoints);
 	for (const auto& Ability : PlayerRef->GetAbilitiesArray())
 	{
 		CreateAbilityUpgradeScreen(Ability);
 	}
-	CreateUpgradeInfoFooter();
 }
 
 
 void UAbilityUpgradeWidget::CreateAbilityUpgradeScreen(UAbilityComponent_Player* AbilityCompRef)
 {
 	if (!AbilityUpgradeSlotClass) return;
-	UAbilityUpgradeSlotWidget* AbilityUpgradeSlotRef = Cast<UAbilityUpgradeSlotWidget>(CreateWidget(this, AbilityUpgradeSlotClass));
-	if (!AbilityUpgradeSlotRef) return;
-	VerticalBox_Slots->AddChild(AbilityUpgradeSlotRef);
-	AbilityUpgradeSlotRef->InitializeAbilityUpgradeSlot(AbilityCompRef);
+	if (UAbilityUpgradeSlotWidget* AbilityUpgradeSlotRef = Cast<UAbilityUpgradeSlotWidget>(CreateWidget(this, AbilityUpgradeSlotClass)))
+	{
+		VerticalBox_Slots->AddChild(AbilityUpgradeSlotRef);
+		AbilityUpgradeSlotRef->InitializeAbilityUpgradeSlot(AbilityCompRef);
+	}
 }
 
 
-void UAbilityUpgradeWidget::CreateUpgradeInfoHeader(const int Value)
+void UAbilityUpgradeWidget::HandleVisibilityChanged(ESlateVisibility Vis)
 {
-	if (!InfoHeaderWidgetClass) return;
-	UInfoHeader* InfoHeaderWidgetRef = Cast<UInfoHeader>(CreateWidget(this, InfoHeaderWidgetClass));
-	if (!InfoHeaderWidgetRef) return;
-	VerticalBox_Slots->AddChild(InfoHeaderWidgetRef);
-	InfoHeaderWidgetRef->InitializeInfoHeader(Value);
-}
-
-
-void UAbilityUpgradeWidget::CreateUpgradeInfoFooter()
-{
-	if (!InfoFooterWidgetClass) return;
-	UInfoFooter* InfoFooterWidgetRef = Cast<UInfoFooter>(CreateWidget(this, InfoFooterWidgetClass));
-	if (!InfoFooterWidgetRef) return;
-	VerticalBox_Slots->AddChild(InfoFooterWidgetRef);
+	Super::HandleVisibilityChanged(Vis);
+	if (Vis == ESlateVisibility::Visible)
+	{
+		if (const APawn* OwnerRef = GetOwningPlayer()->GetPawn())
+		{
+			if (ULevelingComponent* LevelComp = OwnerRef->FindComponentByClass<ULevelingComponent>())
+			{
+				InfoHeaderWidgetRef->SetPointsAmount(LevelComp->GetCurrentAbilityPointsAmount());
+			}
+		}
+	}
 }

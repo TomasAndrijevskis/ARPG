@@ -2,7 +2,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "BaseClass/UserWidget_Base.h"
+#include "BaseClass/UpgradeWidget_Base.h"
 #include "Data/EAttributes.h"
 #include "AttributeUpgradeWidget.generated.h"
 
@@ -13,35 +13,18 @@ class UInfoFooter;
 class UAttributeUpgradeSlot;
 
 UCLASS()
-class COURSE_ARPG_API UAttributeUpgradeWidget : public UUserWidget_Base
+class COURSE_ARPG_API UAttributeUpgradeWidget : public UUpgradeWidget_Base
 {
 	GENERATED_BODY()
 
-protected:
-
-	virtual void NativeConstruct() override;
-
 private:
 
-	UPROPERTY(meta = (BindWidget))
-	UVerticalBox* VerticalBox_Slots;
-
-	void Init();
-
+	virtual void CreateUpgradeWidgetBase() override;
+	
 	void CreateAttributesUpgradeScreen(const EAttributes& Attribute);
-	
-	UFUNCTION()
-	void CreateUpgradeInfoHeader(const int Value);
 
-	UFUNCTION()
-	void CreateUpgradeInfoFooter();
+	virtual void HandleVisibilityChanged(ESlateVisibility Vis) override;
 	
 	UPROPERTY(EditAnywhere)
-	TSubclassOf<UInfoHeader> InfoHeaderWidgetClass;
-	
-	UPROPERTY(EditAnywhere)
-	TSubclassOf<UInfoFooter> InfoFooterWidgetClass;
-	
-	UPROPERTY(EditAnywhere)
-	TSubclassOf<UAttributeUpgradeSlot> StatUpgradeSlotClass;
+	TSubclassOf<UAttributeUpgradeSlot> AttributeUpgradeSlotClass;
 };

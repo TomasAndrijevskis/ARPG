@@ -66,9 +66,6 @@ void AMainCharacter_Base::BindDelegates()
 	
 	StatsComp->OnZeroHealthDelegate.AddUObject(EnchantmentComp, &UEnchantmentComponent::DeactivateEffect);
 	
-	LevelComp->OnAttributePointsUpdateDelegate.AddUObject(this, &ThisClass::HandleStatPointsAmountChange);
-	LevelComp->OnAbilityPointsUpdateDelegate.AddUObject(this, &ThisClass::HandleAbilityPointsAmountChange);
-	
 	if (AARPG_PlayerController* PC = Cast<AARPG_PlayerController>(GetController()))
 	{
 		StatsComp->OnZeroHealthDelegate.AddUObject(PC, &AARPG_PlayerController::HandleDeath);
@@ -310,18 +307,6 @@ void AMainCharacter_Base::CreateAbilityIconWithAmount(float Amount, UTexture2D* 
 */
 
 
-void AMainCharacter_Base::HandleStatPointsAmountChange(const int NewPoints)
-{
-	OnStatPointsAmountChangedDelegate.Broadcast(NewPoints);
-}
-
-
-void AMainCharacter_Base::HandleAbilityPointsAmountChange(const int NewPoints)
-{
-	OnAbilityPointsAmountChangeDelegate.Broadcast(NewPoints);	
-}
-
-
 void AMainCharacter_Base::ReduceStamina(float Stamina)
 {
 	StatsComp->OnReduceStaminaRequestDelegate.Broadcast(Stamina);
@@ -346,11 +331,7 @@ void AMainCharacter_Base::SetCanPlayHurtAnimation(const bool bCanPlayAnim){bCanP
 
 void AMainCharacter_Base::IncreaseUsedAbilityPoints(const int UsedPoints){UsedAbilityPoints += UsedPoints;}
 
-
-
 void AMainCharacter_Base::SetUsedAbilityPoints(const int NewUsedPoints){UsedAbilityPoints = NewUsedPoints;}
-
-
 
 void AMainCharacter_Base::SetCanAttack(bool bCanAttack){CombatComp->SetCanAttack(bCanAttack);}
 
@@ -365,10 +346,6 @@ float AMainCharacter_Base::GetMagicalDamage() const{return StatsComp->GetStatVal
 float AMainCharacter_Base::GetAbilityPowerPercent() const{return StatsComp->GetStatValue(EStats::AbilityPower);}
 
 float AMainCharacter_Base::GetElementalDamageModificator() const{return StatsComp->GetStatValue(EStats::ElementalDamageModificator);}
-
-int AMainCharacter_Base::GetCurrentAttributePointsAmount() const{return LevelComp->GetCurrentAttributePointsAmount();}
-
-int AMainCharacter_Base::GetCurrentAbilityPointsAmount() const{return LevelComp->GetCurrentAbilityPointsAmount();}
 
 int AMainCharacter_Base::GetUsedAbilityPoints() const{return UsedAbilityPoints;}
 

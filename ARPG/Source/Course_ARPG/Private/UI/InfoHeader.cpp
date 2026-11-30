@@ -1,17 +1,20 @@
 
 #include "UI/InfoHeader.h"
-#include "Characters/Player/MainCharacter_Base.h"
+#include "Components/LevelingComponent.h"
 #include "Components/TextBlock.h"
-#include "Kismet/GameplayStatics.h"
 
 
-void UInfoHeader::InitializeInfoHeader(const int Value)
+void UInfoHeader::NativeConstruct()
 {
-	AMainCharacter_Base* PlayerRef = Cast<AMainCharacter_Base>(UGameplayStatics::GetPlayerPawn(GetWorld(), 0));
-	if (!PlayerRef) return;
-	PlayerRef->OnStatPointsAmountChangedDelegate.AddUObject(this, &UInfoHeader::SetPointsAmount);
-	PlayerRef->OnAbilityPointsAmountChangeDelegate.AddUObject(this, &UInfoHeader::SetPointsAmount);
-	SetPointsAmount(Value);
+	Super::NativeConstruct();
+	if (const APawn* OwnerRef = GetOwningPlayer()->GetPawn())
+	{
+		if (ULevelingComponent* LevelComp = OwnerRef->FindComponentByClass<ULevelingComponent>())
+		{
+			LevelComp->OnAttributePointsUpdateDelegate.AddUObject(this, &UInfoHeader::SetPointsAmount);
+			LevelComp->OnAbilityPointsUpdateDelegate.AddUObject(this, &UInfoHeader::SetPointsAmount);
+		}
+	}
 }
 
 

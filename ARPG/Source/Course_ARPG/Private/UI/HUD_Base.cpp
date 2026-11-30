@@ -209,7 +209,6 @@ void AHUD_Base::ToggleBonfireWidget()
 
 void AHUD_Base::ToggleQuickTravelWidget()
 {
-	UE_LOG(LogTemp, Error, TEXT("ToggleQuickTravelWidget"));
 	ToggleWidget(QuickTravelMenuWidget);
 }
 
