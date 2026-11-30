@@ -4,15 +4,15 @@
 #include "Data/EStats.h"
 #include "Combat/Abilities/EnemyAbilities/AbComp_PoisonExplosion.h"
 #include "Combat/Abilities/EnemyAbilities/AbComp_SummonMinions.h"
-#include "Components/EnemyProjectileComponent.h"
+#include "Components/CombatComponent_LongRange.h"
 #include "Components/StatsComponent.h"
 
 
 ABoss_Fey::ABoss_Fey()
 {
-	ProjectileComp = CreateDefaultSubobject<UEnemyProjectileComponent>(TEXT("Projectile Component"));
 	PoisonExplosionComp = CreateDefaultSubobject<UAbComp_PoisonExplosion>(TEXT("Poison Explosion"));
 	SummonMinionsComp = CreateDefaultSubobject<UAbComp_SummonMinions>(TEXT("Summon Minions"));
+	RangeComp = CreateDefaultSubobject<UCombatComponent_LongRange>(TEXT("Range Component"));
 }
 
 void ABoss_Fey::ReceiveDamage(AActor* DamagedActor, const float Damage, const class UDamageType* DamageType,class AController* InstigatedBy, AActor* DamageCauser)
@@ -44,4 +44,11 @@ void ABoss_Fey::HandleSummonMinions()
 	GetBlackboardComp()->SetValueAsInt(TEXT("SummonTimes"), SummonCounter);
 	SummonCounter++;
 	GetBlackboardComp()->SetValueAsEnum(TEXT("CurrentState"), static_cast<uint8>(EEnemyStates::Summon));
+}
+
+
+void ABoss_Fey::Attack()
+{
+	if (bRandomAttacks) RangeComp->EnemyRandomAttack();
+	else RangeComp->EnemyComboAttack();
 }

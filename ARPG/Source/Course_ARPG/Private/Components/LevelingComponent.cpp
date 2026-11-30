@@ -47,7 +47,7 @@ void ULevelingComponent::TryLevelUp()
 {
 	int32 RequiredXP = GetRequiredExperience();
 	OnExperienceUpdatedDelegate.Broadcast(GetExperiencePercentage());
-	while (CurrentExperience >= RequiredXP && RequiredXP != -1)
+	while (CurrentExperience >= RequiredXP && RequiredXP > 0)
 	{
 		int32 AttributePointsAmountForLevel = GetAttributePointsForLevel();
 		int32 AbilityUpgradePointsAmountForLevel = GetAbilityPointsForLevel();
@@ -96,6 +96,6 @@ FXPLevels* ULevelingComponent::GetNextLevelRow() const
 float ULevelingComponent::GetExperiencePercentage() const
 {
 	const int32 RequiredXP = GetRequiredExperience();
-	if (RequiredXP <= 0) return 0.f;
+	if (RequiredXP <= 0) return 1.f;
 	return FMath::Clamp(static_cast<float>(CurrentExperience) / RequiredXP, 0.f, 1.f);
 }

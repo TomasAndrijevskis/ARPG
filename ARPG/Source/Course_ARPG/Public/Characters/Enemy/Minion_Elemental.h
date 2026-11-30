@@ -17,9 +17,6 @@ class COURSE_ARPG_API AMinion_Elemental : public AMinion
 public:
 
 	AMinion_Elemental();
-
-	UPROPERTY(EditAnywhere)
-	UEnemyProjectileComponent* ProjectileComp;
 	
 protected:
 

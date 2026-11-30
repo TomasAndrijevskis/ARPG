@@ -3,15 +3,15 @@
 #include "Characters/Enemy/Boss_Fey.h"
 #include "Combat/Abilities/EnemyAbilities/AbComp_PoisonExplosion.h"
 #include "Combat/Abilities/EnemyAbilities/AbComp_SummonMinions.h"
-#include "Components/EnemyProjectileComponent.h"
+#include "Components/CombatComponent_LongRange.h"
 
 
 void UAnimInstance_Fey::HandleLongRangeAttack()
 {
 	if (!PawnRef) return;
-	if (UEnemyProjectileComponent* ProjectileComp = PawnRef->FindComponentByClass<UEnemyProjectileComponent>())
+	if (UCombatComponent_LongRange* LongCombatComp = PawnRef->FindComponentByClass<UCombatComponent_LongRange>())
 	{
-		ProjectileComp->SpawnProjectile();
+		LongCombatComp->SpawnProjectile();
 	}
 }
 

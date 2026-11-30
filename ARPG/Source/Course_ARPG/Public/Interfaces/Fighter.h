@@ -40,4 +40,6 @@ public:
 	virtual float GetAttackAnimReductionTime() const { return 0.0f; };
 	
 	virtual TSubclassOf<UDamageTypeBase> GetDamageType() const {return UDamageTypeBase::StaticClass();}
+	
+	virtual FVector GetTargetLocation(float DefaultSpawnDistance) {return FVector::ZeroVector;};
 };

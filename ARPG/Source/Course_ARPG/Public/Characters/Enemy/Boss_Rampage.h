@@ -17,10 +17,10 @@ public:
 	
 	ABoss_Rampage();
 
-	void StartAbility();
-
 	virtual void ActivateSecondPhase() override;
 	
+	virtual void Attack() override;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	UAbComp_GroundSmash* GroundSmashComp;
 };

@@ -9,6 +9,9 @@
 #include "EnemyCharacter.generated.h"
 
 
+class UCombatComponent_LongRange;
+class UCombatComponent_CloseRange;
+class UCombatComponent_Base;
 class UEnemyHealthBar;
 class UEnemyCharacterConfiguration;
 class UPoisonEffectManager;
@@ -44,10 +47,6 @@ public:
 
 	virtual float GetMagicalDamage() const override;
 
-	virtual void Attack() override;
-
-	virtual float GetAnimDuration() const override;
-
 	virtual float GetMeleeRange() const override;
 
 	virtual float GetRangeDistance() const override;
@@ -81,13 +80,18 @@ public:
 	void SetCanApplyDamage(bool NewCanApplyDamage);
 
 	float GetResistanceStatValue(const UDamageType* DamageType);
-	
-	UPROPERTY(EditAnywhere)
-	UCombatComponent_Enemy* CombatComp;
+
+	virtual FVector GetTargetLocation(float DefaultSpawnDistance) override;
 
 	UPROPERTY(BlueprintReadOnly, EditAnywhere)
 	UTraceComponent* TraceComp;
 
+	UPROPERTY(BlueprintReadOnly, EditDefaultsOnly)
+	UCombatComponent_CloseRange* MeleeComp;
+
+	UPROPERTY(BlueprintReadOnly, EditDefaultsOnly)
+	UCombatComponent_LongRange* RangeComp;
+	
 	UPROPERTY(EditAnywhere)
 	UFireEffectManager* FireStatusEffectManager;
 
@@ -118,6 +122,9 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly)
 	UEnemyCharacterConfiguration* CharacterData;
+
+	UPROPERTY(VisibleAnywhere)
+	bool bRandomAttacks;
 	
 private:
 
@@ -137,9 +144,6 @@ private:
 	
 	UPROPERTY(VisibleAnywhere)
 	float RewardXP;
-
-	UPROPERTY(VisibleAnywhere)
-	bool bRandomAttacks;
 
 	UPROPERTY(VisibleAnywhere)
 	TEnumAsByte<ECollisionChannel> CollisionChannel;

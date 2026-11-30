@@ -4,19 +4,12 @@
 #include "Blueprint/UserWidget.h"
 #include "Characters/Player/ARPG_PlayerState.h"
 #include "Data/EStats.h"
-#include "Components/CombatComponent_Enemy.h"
 #include "Components/StatsComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Course_ARPG/Public/Objects/BossLocationDoor.h"
 #include "Data/Characters/EnemyCharacterConfiguration.h"
 #include "SaveGame/ARPG_GameInstance.h"
 #include "UI/BossHealthBar.h"
-
-
-ABoss::ABoss()
-{
-	CombatComp = CreateDefaultSubobject<UCombatComponent_Enemy>(TEXT("Combat Component"));
-}
 
 
 void ABoss::CreateHealthWidget()

@@ -2,7 +2,6 @@
 #include "Characters/Enemy/Minion.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "Data/EStats.h"
-#include "Components/CombatComponent_Enemy.h"
 #include "Components/StatsComponent.h"
 #include "Components/WidgetComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -15,7 +14,6 @@ AMinion::AMinion()
 	PrimaryActorTick.bCanEverTick = true;
 	HealthBarWidgetComponent = CreateDefaultSubobject<UWidgetComponent>(TEXT("HealthBarWidget"));
 	HealthBarWidgetComponent->SetupAttachment(GetRootComponent());
-	CombatComp = CreateDefaultSubobject<UCombatComponent_Enemy>(TEXT("Combat Component"));
 }
 
 

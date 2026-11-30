@@ -3,6 +3,7 @@
 
 #include "CoreMinimal.h"
 #include "Boss.h"
+#include "Components/CombatComponent_CloseRange.h"
 #include "Boss_Grux.generated.h"
 
 
@@ -14,7 +15,8 @@ class COURSE_ARPG_API ABoss_Grux : public ABoss
 public:
 	
 	ABoss_Grux();
-	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere)
-	UEnemyProjectileComponent* ProjectileComp;
+
+	virtual float GetAnimDuration() const override {return MeleeComp->AnimDuration;};
+
+	virtual void Attack() override;
 };

@@ -6,7 +6,6 @@
 #include "Data/EAttributes.h"
 #include "Data/EStats.h"
 #include "Components/StatusEffectsComponent.h"
-#include "Data/PersistentData/PlayerLevelData.h"
 #include "Interfaces/MainPlayer.h"
 #include "Interfaces/Fighter.h"
 #include "MainCharacter_Base.generated.h"
@@ -135,7 +134,7 @@ public:
 	
 	virtual float GetElementalDamageModificator() const override;
 
-	FVector GetTargetLocation(float DefaultSpawnDistance);
+	virtual FVector GetTargetLocation(float DefaultSpawnDistance) override;
 
 	virtual void SpawnProjectile(){};
 

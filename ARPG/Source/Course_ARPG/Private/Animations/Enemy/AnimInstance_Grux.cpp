@@ -3,15 +3,15 @@
 #include "AIController.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "Characters/Enemy/EnemyCharacter.h"
-#include "Components/EnemyProjectileComponent.h"
+#include "Components/CombatComponent_LongRange.h"
 
 
 void UAnimInstance_Grux::HandleLongRangeAttack()
 {
 	if (!PawnRef) return;
-	if (UEnemyProjectileComponent* ProjectileComp = PawnRef->FindComponentByClass<UEnemyProjectileComponent>())
+	if (UCombatComponent_LongRange* LongCombatComp = PawnRef->FindComponentByClass<UCombatComponent_LongRange>())
 	{
-		ProjectileComp->SpawnProjectile();
+		LongCombatComp->SpawnProjectile();
 	}
 }
 

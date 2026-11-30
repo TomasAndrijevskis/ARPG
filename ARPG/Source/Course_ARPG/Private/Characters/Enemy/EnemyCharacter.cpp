@@ -8,8 +8,9 @@
 #include "Characters/Player/MainCharacter_Base.h"
 #include "Combat/DamageTypes.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/CombatComponent_CloseRange.h"
+#include "Components/CombatComponent_LongRange.h"
 #include "Interfaces/MainPlayer.h"
-#include "Components/CombatComponent_Enemy.h"
 #include "Components/LevelingComponent.h"
 #include "Components/SphereComponent.h"
 #include "Components/StatsComponent.h"
@@ -51,6 +52,9 @@ void AEnemyCharacter::BeginPlay()
 		BlockingSphere->SetCollisionResponseToAllChannels(ECR_Ignore);
 		BlockingSphere->SetCollisionResponseToChannel(CollisionChannel, ECR_Block);
 	}
+
+	MeleeComp = FindComponentByClass<UCombatComponent_CloseRange>();
+	RangeComp = FindComponentByClass<UCombatComponent_LongRange>();
 }
 
 void AEnemyCharacter::LoadConfigData()
@@ -135,13 +139,6 @@ void AEnemyCharacter::ReceiveDamage(AActor* DamagedActor, const float Damage, co
 }
 
 
-void AEnemyCharacter::Attack()
-{
-	if (bRandomAttacks) CombatComp->RandomAttack();
-	else CombatComp->ComboAttack();
-}
-
-
 void AEnemyCharacter::SetResistances()
 {
 	FireStatusEffectManager->OnResistanceChangedDelegate.Broadcast(StatsComp->GetStatValue(EStats::FireDmgResistance));
@@ -167,6 +164,14 @@ float AEnemyCharacter::GetResistanceStatValue(const UDamageType* DamageType)
 }
 
 
+FVector AEnemyCharacter::GetTargetLocation(float DefaultSpawnDistance)
+{
+	const FVector PlayerLocation = GetWorld()->GetFirstPlayerController()->GetPawn()->GetActorLocation();
+	const FVector ForwardDirection = GetActorForwardVector();
+	return PlayerLocation + ForwardDirection * DefaultSpawnDistance;
+}
+
+
 void AEnemyCharacter::SetInitialState(const EEnemyStates NewState){InitialState = NewState;}
 
 void AEnemyCharacter::SetCanApplyDamage(bool NewCanApplyDamage){bCanApplyDamage = NewCanApplyDamage;}
@@ -182,8 +187,6 @@ TSubclassOf<UDamageTypeBase> AEnemyCharacter::GetDamageType() const{return BaseA
 float AEnemyCharacter::GetPhysicalDamage(){return StatsComp->GetStatValue(EStats::PhysicalStrength);}
 
 float AEnemyCharacter::GetMagicalDamage() const{return StatsComp->GetStatValue(EStats::MagicalStrength);}
-
-float AEnemyCharacter::GetAnimDuration() const{return CombatComp->AnimDuration;}
 
 float AEnemyCharacter::GetMeleeRange() const{return StatsComp->GetStatValue(EStats::MeleeRange);}
 

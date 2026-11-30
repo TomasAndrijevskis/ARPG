@@ -5,7 +5,7 @@
 #include "Characters/Enemy/EnemyCharacter.h"
 #include "Characters/Enemy/Minion_Elemental.h"
 #include "Characters/Player/MainCharacter_Base.h"
-#include "Components/EnemyProjectileComponent.h"
+#include "Components/CombatComponent_LongRange.h"
 #include "Navigation/PathFollowingComponent.h"
 
 
@@ -58,7 +58,13 @@ void UBTT_RangeAttack_Elemental::CheckDistance()
 void UBTT_RangeAttack_Elemental::Attack() const
 {
 	if (!CharacterRef || !ControllerRef) return;
-	Cast<AMinion_Elemental>(CharacterRef)->ProjectileComp->SpawnProjectile();
+	if (AMinion_Elemental* MinionRef = Cast<AMinion_Elemental>(CharacterRef))
+	{
+		if (UCombatComponent_LongRange* RangeComp = MinionRef->FindComponentByClass<UCombatComponent_LongRange>())
+		{
+			RangeComp->SpawnProjectile();
+		}
+	}
 	int CurrentHitCount = ControllerRef->GetBlackboardComponent()->GetValueAsInt(TEXT("HitCount"));
 	ControllerRef->GetBlackboardComponent()->SetValueAsInt(TEXT("HitCount"), CurrentHitCount + 1);
 }

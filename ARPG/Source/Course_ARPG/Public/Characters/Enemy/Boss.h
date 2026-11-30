@@ -16,11 +16,6 @@ class COURSE_ARPG_API ABoss : public AEnemyCharacter
 	
 public:
 	
-	ABoss();
-
-	UPROPERTY(BlueprintReadOnly)
-	UBossHealthBar* HealthBarWidgetRef;
-	
 	virtual void CreateHealthWidget() override;
 
 	virtual void DetectPawn(APawn* DetectedPawn, APawn* PawnToDetect, EEnemyStates NewEnemyState) override;
@@ -42,6 +37,9 @@ public:
 	virtual void CreateStatusEffectIcon(UTexture2D* Icon, UStatusEffectsComponent* StatusEffectsCompRef) override;
 	
 	virtual void ChangeHealthBarColor(bool IsMarked) override;
+
+	UPROPERTY(BlueprintReadOnly)
+	UBossHealthBar* HealthBarWidgetRef;
 	
 protected:
 

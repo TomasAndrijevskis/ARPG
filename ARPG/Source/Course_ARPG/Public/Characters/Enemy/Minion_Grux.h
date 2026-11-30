@@ -12,6 +12,8 @@ class COURSE_ARPG_API AMinion_Grux : public AMinion
 	GENERATED_BODY()
 
 public:
-
+	
 	AMinion_Grux();
+	
+	virtual void Attack() override;
 };

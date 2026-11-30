@@ -17,6 +17,8 @@ public:
 	
 	AMinion_Rampage();
 
+	virtual void Attack() override;
+	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	UAbComp_GroundSmash* GroundSmashComp;
 };

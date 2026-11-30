@@ -3,8 +3,8 @@
 #include "AIController.h"
 #include "BrainComponent.h"
 #include "NiagaraComponent.h"
-#include "Components/EnemyProjectileComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/CombatComponent_LongRange.h"
 #include "Interfaces/MainPlayer.h"
 #include "Kismet/GameplayStatics.h"
 #include "Particles/ParticleSystemComponent.h"
@@ -21,7 +21,7 @@ AMinion_Elemental::AMinion_Elemental()
 	NiagaraEffect = CreateDefaultSubobject<UNiagaraComponent>(TEXT("Niagara Effect"));
 	NiagaraEffect ->SetupAttachment(RootComponent);
 
-	ProjectileComp = CreateDefaultSubobject<UEnemyProjectileComponent>(TEXT("Projectile Component"));
+	RangeComp = CreateDefaultSubobject<UCombatComponent_LongRange>(TEXT("Range Component"));
 }
 
 

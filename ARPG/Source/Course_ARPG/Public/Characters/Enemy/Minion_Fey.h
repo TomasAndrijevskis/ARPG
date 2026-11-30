@@ -16,7 +16,7 @@ class COURSE_ARPG_API AMinion_Fey : public AMinion
 public:
 
 	AMinion_Fey();
+
+	virtual void Attack() override;
 	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere)
-	UEnemyProjectileComponent* ProjectileComp;
 };

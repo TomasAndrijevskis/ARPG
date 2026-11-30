@@ -19,6 +19,8 @@ public:
 
 	void PlayDeathAnimation();
 	
+	virtual FVector GetTargetLocation(float DefaultSpawnDistance){return FVector::ZeroVector;}
+	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	UStatsComponent* StatsComp;
 	
