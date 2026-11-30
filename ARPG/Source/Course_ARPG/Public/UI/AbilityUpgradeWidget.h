@@ -20,6 +20,8 @@ private:
 	void CreateAbilityUpgradeScreen(UAbilityComponent_Player* AbilityCompRef);
 
 	virtual void HandleVisibilityChanged(ESlateVisibility Vis) override;
+
+	virtual void OnHeaderCreated() override;
 	
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<UAbilityUpgradeSlotWidget> AbilityUpgradeSlotClass;

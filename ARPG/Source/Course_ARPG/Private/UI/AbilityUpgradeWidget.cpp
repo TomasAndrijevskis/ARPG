@@ -35,6 +35,7 @@ void UAbilityUpgradeWidget::HandleVisibilityChanged(ESlateVisibility Vis)
 	Super::HandleVisibilityChanged(Vis);
 	if (Vis == ESlateVisibility::Visible)
 	{
+		if (!InfoHeaderWidgetRef) return;
 		if (const APawn* OwnerRef = GetOwningPlayer()->GetPawn())
 		{
 			if (ULevelingComponent* LevelComp = OwnerRef->FindComponentByClass<ULevelingComponent>())
@@ -43,4 +44,9 @@ void UAbilityUpgradeWidget::HandleVisibilityChanged(ESlateVisibility Vis)
 			}
 		}
 	}
+}
+
+void UAbilityUpgradeWidget::OnHeaderCreated()
+{
+	if (InfoHeaderWidgetRef) InfoHeaderWidgetRef->Init(EUpgradePointType::Abilities);
 }

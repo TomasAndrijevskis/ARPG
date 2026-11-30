@@ -12,7 +12,7 @@ void UAttributeUpgradeWidget::CreateUpgradeWidgetBase()
 {
 	AMainCharacter_Base* PlayerRef = Cast<AMainCharacter_Base>(UGameplayStatics::GetPlayerPawn(GetWorld(),0));
 	if (!PlayerRef) return;
-	for (const auto Attribute : PlayerRef->GetAttributesArray())
+	for (const auto& Attribute : PlayerRef->GetAttributesArray())
 	{
 		CreateAttributesUpgradeScreen(Attribute);
 	}
@@ -34,6 +34,7 @@ void UAttributeUpgradeWidget::HandleVisibilityChanged(ESlateVisibility Vis)
 	Super::HandleVisibilityChanged(Vis);
 	if (Vis == ESlateVisibility::Visible)
 	{
+		if (!InfoHeaderWidgetRef) return;
 		if (const APawn* OwnerRef = GetOwningPlayer()->GetPawn())
 		{
 			if (ULevelingComponent* LevelComp = OwnerRef->FindComponentByClass<ULevelingComponent>())
@@ -42,4 +43,10 @@ void UAttributeUpgradeWidget::HandleVisibilityChanged(ESlateVisibility Vis)
 			}
 		}
 	}
+}
+
+
+void UAttributeUpgradeWidget::OnHeaderCreated()
+{
+	if (InfoHeaderWidgetRef) InfoHeaderWidgetRef->Init(EUpgradePointType::Attributes);
 }

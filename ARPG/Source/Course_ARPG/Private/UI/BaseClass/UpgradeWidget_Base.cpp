@@ -24,7 +24,9 @@ void UUpgradeWidget_Base::CreateUpgradeInfoHeader()
 {
 	if (!InfoHeaderWidgetClass) return;
 	InfoHeaderWidgetRef = Cast<UInfoHeader>(CreateWidget(this, InfoHeaderWidgetClass));
-	if (InfoHeaderWidgetRef) VerticalBox_Slots->AddChild(InfoHeaderWidgetRef);
+	if (!InfoHeaderWidgetRef) return;
+	VerticalBox_Slots->AddChild(InfoHeaderWidgetRef);
+	OnHeaderCreated();
 }
 
 

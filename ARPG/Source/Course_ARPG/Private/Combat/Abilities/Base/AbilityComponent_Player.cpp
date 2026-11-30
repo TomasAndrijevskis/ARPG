@@ -101,7 +101,7 @@ void UAbilityComponent_Player::CreateIcon()
 void UAbilityComponent_Player::UpgradeAbility()
 {
 	if (!PlayerRef) return;
-	if (const ULevelingComponent* LevelComp = PlayerRef->FindComponentByClass<ULevelingComponent>())
+	if (ULevelingComponent* LevelComp = PlayerRef->FindComponentByClass<ULevelingComponent>())
 	{
 		int AvailablePoints = LevelComp->GetCurrentAbilityPointsAmount();
 		if (AvailablePoints <= 0) return;
@@ -110,8 +110,8 @@ void UAbilityComponent_Player::UpgradeAbility()
 		{
 			AvailablePoints -= PointsRequired;
 			PlayerRef->IncreaseUsedAbilityPoints(PointsRequired);
-			PlayerRef->LevelComp->SetAbilityPoints(AvailablePoints);
-			PlayerRef->LevelComp->OnAbilityPointsUpdateDelegate.Broadcast(AvailablePoints);
+			LevelComp->SetAbilityPoints(AvailablePoints);
+			LevelComp->OnAbilityPointsUpdateDelegate.Broadcast(AvailablePoints);
 			CurrentAbilityLevel++;
 			SetAbilityData(CurrentAbilityLevel);
 			if (!IsAbilityAvailable())

@@ -24,6 +24,8 @@ private:
 	void CreateAttributesUpgradeScreen(const EAttributes& Attribute);
 
 	virtual void HandleVisibilityChanged(ESlateVisibility Vis) override;
+
+	virtual void OnHeaderCreated() override;
 	
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<UAttributeUpgradeSlot> AttributeUpgradeSlotClass;

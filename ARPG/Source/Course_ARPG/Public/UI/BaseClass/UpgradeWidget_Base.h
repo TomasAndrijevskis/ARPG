@@ -11,7 +11,7 @@ class UInfoFooter;
 class UInfoHeader;
 class UVerticalBox;
 
-UCLASS()
+UCLASS(abstract)
 class COURSE_ARPG_API UUpgradeWidget_Base : public UUserWidget_Base
 {
 	GENERATED_BODY()
@@ -24,6 +24,8 @@ protected:
 	
 	virtual void NativeConstruct() override;
 
+	virtual void OnHeaderCreated(){};
+	
 	UPROPERTY()
 	UInfoHeader* InfoHeaderWidgetRef;
 	

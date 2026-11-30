@@ -3,6 +3,7 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "Data/EUpgradePointType.h"
 #include "InfoHeader.generated.h"
 
 
@@ -18,10 +19,8 @@ public:
 	
 	void SetPointsAmount(const int NewAmount);
 
-protected:
+	void Init(EUpgradePointType Type);
 
-	virtual void NativeConstruct() override;
-	
 private:
 
 	UPROPERTY(meta = (BindWidget))

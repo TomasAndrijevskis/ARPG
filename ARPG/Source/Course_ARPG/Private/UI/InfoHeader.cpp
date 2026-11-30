@@ -4,21 +4,25 @@
 #include "Components/TextBlock.h"
 
 
-void UInfoHeader::NativeConstruct()
+void UInfoHeader::SetPointsAmount(const int NewAmount)
 {
-	Super::NativeConstruct();
+	Text_PointsValue->SetText(FText::AsNumber(NewAmount));
+}
+
+
+void UInfoHeader::Init(EUpgradePointType Type)
+{
 	if (const APawn* OwnerRef = GetOwningPlayer()->GetPawn())
 	{
 		if (ULevelingComponent* LevelComp = OwnerRef->FindComponentByClass<ULevelingComponent>())
 		{
-			LevelComp->OnAttributePointsUpdateDelegate.AddUObject(this, &UInfoHeader::SetPointsAmount);
-			LevelComp->OnAbilityPointsUpdateDelegate.AddUObject(this, &UInfoHeader::SetPointsAmount);
+			switch (Type)
+			{
+				case EUpgradePointType::Attributes:
+					LevelComp->OnAttributePointsUpdateDelegate.AddUObject(this, &UInfoHeader::SetPointsAmount); break;
+				case EUpgradePointType::Abilities:
+					LevelComp->OnAbilityPointsUpdateDelegate.AddUObject(this, &UInfoHeader::SetPointsAmount); break;
+			}
 		}
 	}
-}
-
-
-void UInfoHeader::SetPointsAmount(const int NewAmount)
-{
-	Text_PointsValue->SetText(FText::AsNumber(NewAmount));
 }
