@@ -3,6 +3,7 @@
 
 #include "CoreMinimal.h"
 #include "Characters/ARPG_Character_Base.h"
+#include "Components/CombatComponent_CloseRange.h"
 #include "Interfaces/Enemy.h"
 #include "Data/EEnemyStates.h"
 #include "Interfaces/Fighter.h"
@@ -11,7 +12,6 @@
 
 class UCombatComponent_LongRange;
 class UCombatComponent_CloseRange;
-class UCombatComponent_Base;
 class UEnemyHealthBar;
 class UEnemyCharacterConfiguration;
 class UPoisonEffectManager;
@@ -19,7 +19,6 @@ class UIceEffectManager;
 class UFireEffectManager;
 class UStatusEffectsComponent;
 class UTraceComponent;
-class UCombatComponent_Enemy;
 class UStatsComponent;
 class UHealthStatsComponent;
 class AMainCharacter_Base;
@@ -43,6 +42,8 @@ public:
 	UFUNCTION(BlueprintCallable)
 	virtual void DetectPawn(APawn* DetectedPawn, APawn* PawnToDetect, EEnemyStates NewEnemyState){};
 
+	virtual float GetAnimDuration() const override {return MeleeComp->AnimDuration;};
+	
 	virtual float GetPhysicalDamage() override;
 
 	virtual float GetMagicalDamage() const override;

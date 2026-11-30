@@ -40,11 +40,18 @@ void AMinion::Tick(float DeltaTime)
 
 void AMinion::DetectPawn(APawn* DetectedPawn, APawn* PawnToDetect, EEnemyStates NewEnemyState)
 {
+	UE_LOG(LogTemp, Warning, TEXT("DetectPawn"));
 	if (GetBlackboardComp())
 	{
+		UE_LOG(LogTemp, Warning, TEXT("GetBlackboardComp"));
 		EEnemyStates CurrentState = static_cast<EEnemyStates>(GetBlackboardComp()->GetValueAsEnum(TEXT("CurrentState")));
+		UE_LOG(LogTemp, Warning, TEXT("============="));
+		UE_LOG(LogTemp, Warning, TEXT("new %s"), *UEnum::GetValueAsString(NewEnemyState));
+		UE_LOG(LogTemp, Warning, TEXT("cur %s"), *UEnum::GetValueAsString(CurrentState));
+		if (NewEnemyState == CurrentState) return;
 		if (DetectedPawn != PawnToDetect || (CurrentState != EEnemyStates::Patrol && CurrentState != EEnemyStates::GoingBack && CurrentState != EEnemyStates::Idle)) return;
-		GetBlackboardComp()->SetValueAsBool(TEXT("IsPatrolling"), false);
+		if (CurrentState == EEnemyStates::Patrol) GetBlackboardComp()->SetValueAsBool(TEXT("IsPatrolling"), false);
+		if (CurrentState == EEnemyStates::GoingBack) GetBlackboardComp()->SetValueAsBool(TEXT("IsGoingBack"), false);
 		GetBlackboardComp()->SetValueAsEnum(TEXT("CurrentState"), static_cast<uint8>(NewEnemyState));
 	}
 }

@@ -16,7 +16,5 @@ public:
 	
 	ABoss_Grux();
 
-	virtual float GetAnimDuration() const override {return MeleeComp->AnimDuration;};
-
 	virtual void Attack() override;
 };

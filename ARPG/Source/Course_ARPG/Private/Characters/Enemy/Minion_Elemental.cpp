@@ -39,3 +39,9 @@ void AMinion_Elemental::HandleDeath()
 		UGameplayStatics::SpawnEmitterAtLocation(this, DeathParticleClass,GetActorLocation(), FRotator::ZeroRotator, FVector3d(1.f, 1.f, 1.f), true );
 	Destroy();
 }
+
+
+void AMinion_Elemental::Attack()
+{
+	if (RangeComp) RangeComp->SpawnProjectile();
+}

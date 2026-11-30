@@ -39,7 +39,6 @@ EBTNodeResult::Type UBTT_RangeAttack_Fey::AbortTask(UBehaviorTreeComponent& Owne
 void UBTT_RangeAttack_Fey::CheckDistance()
 {
 	if (!PlayerRef || !FighterRef || !ControllerRef) return;
-	PlayerRef = GetWorld()->GetFirstPlayerController()->GetPawn();
 	const FVector PlayerLocation = PlayerRef->GetActorLocation();
 	const float CurrentDistance = ControllerRef->GetBlackboardComponent()->GetValueAsFloat(TEXT("Distance"));
 	if (CurrentDistance > FighterRef->GetRangeDistance()) MoveToPlayer(FighterRef->GetRangeDistance(), PlayerLocation);

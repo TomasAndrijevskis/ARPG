@@ -17,6 +17,8 @@ class COURSE_ARPG_API AMinion_Elemental : public AMinion
 public:
 
 	AMinion_Elemental();
+
+	virtual void Attack() override;
 	
 protected:
 

@@ -3,9 +3,8 @@
 #include "AIController.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "Characters/Enemy/EnemyCharacter.h"
-#include "Characters/Enemy/Minion_Elemental.h"
 #include "Characters/Player/MainCharacter_Base.h"
-#include "Components/CombatComponent_LongRange.h"
+#include "Kismet/GameplayStatics.h"
 #include "Navigation/PathFollowingComponent.h"
 
 
@@ -24,6 +23,7 @@ EBTNodeResult::Type UBTT_RangeAttack_Elemental::ExecuteTask(UBehaviorTreeCompone
 	if (!CharacterRef) return EBTNodeResult::Failed;
 	FighterRef = Cast<IFighter>(ControllerRef->GetCharacter());
 	if (!FighterRef) return EBTNodeResult::Failed;
+	PlayerRef = UGameplayStatics::GetPlayerPawn(this, 0);
 	CheckDistance();
 	Attack();
 	return EBTNodeResult::Succeeded;
@@ -40,7 +40,6 @@ EBTNodeResult::Type UBTT_RangeAttack_Elemental::AbortTask(UBehaviorTreeComponent
 void UBTT_RangeAttack_Elemental::CheckDistance()
 {
 	if (!PlayerRef || !CharacterRef || !ControllerRef || !FighterRef) return;
-	PlayerRef = GetWorld()->GetFirstPlayerController()->GetPawn();
 	const FVector PlayerLocation = PlayerRef->GetActorLocation();
 	AEnemyCharacter* EnemyCharacterRef = Cast<AEnemyCharacter>(CharacterRef);
 	if (!EnemyCharacterRef) return;
@@ -57,14 +56,8 @@ void UBTT_RangeAttack_Elemental::CheckDistance()
 
 void UBTT_RangeAttack_Elemental::Attack() const
 {
-	if (!CharacterRef || !ControllerRef) return;
-	if (AMinion_Elemental* MinionRef = Cast<AMinion_Elemental>(CharacterRef))
-	{
-		if (UCombatComponent_LongRange* RangeComp = MinionRef->FindComponentByClass<UCombatComponent_LongRange>())
-		{
-			RangeComp->SpawnProjectile();
-		}
-	}
+	if (!FighterRef || !ControllerRef) return;
+	FighterRef->Attack();
 	int CurrentHitCount = ControllerRef->GetBlackboardComponent()->GetValueAsInt(TEXT("HitCount"));
 	ControllerRef->GetBlackboardComponent()->SetValueAsInt(TEXT("HitCount"), CurrentHitCount + 1);
 }
