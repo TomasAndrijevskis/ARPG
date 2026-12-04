@@ -25,6 +25,10 @@ public:
 	void SetArmor(const float Armor);
 
 	virtual float GetPhysicalDamage() override;
+
+	virtual void Attack() override;
+	
+	virtual void Block(bool IsBlocking) override;
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	UAbComp_DamageIncrease* AbilityComp_DamageIncrease;
@@ -49,5 +53,4 @@ protected:
 
 	virtual void BindAbilityDelegates() override;
 	
-
 };

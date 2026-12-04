@@ -47,6 +47,7 @@ void AMainCharacter_Base::BeginPlay()
 	}
 }
 
+
 void AMainCharacter_Base::LoadConfigData()
 {
 	if (!CharacterData) return;
@@ -76,16 +77,25 @@ void AMainCharacter_Base::BindDelegates()
 }
 
 
-void AMainCharacter_Base::HandleSideMovementInput(float ScaleValue)
+void AMainCharacter_Base::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+	StatsComp->OnRegenStaminaRequestDelegate.Broadcast();
+	StatsComp->OnRegenManaRequestDelegate.Broadcast();
+}
+
+
+void AMainCharacter_Base::HandleSideMovementInput(const float ScaleValue)
 {
 	if (!bCanMove) return;
+	
 	FRotator ControllerRotation = this->GetControlRotation();
 	FRotator Rotation = FRotator(0, ControllerRotation.Yaw, ControllerRotation.Roll);
 	AddMovementInput(UKismetMathLibrary::GetRightVector(Rotation), ScaleValue);
 }
 
 
-void AMainCharacter_Base::HandleForwardMovementInput(float ScaleValue)
+void AMainCharacter_Base::HandleForwardMovementInput(const float ScaleValue)
 {
 	if (!bCanMove) return;
 	FRotator ControllerRotation = this->GetControlRotation();
@@ -94,11 +104,38 @@ void AMainCharacter_Base::HandleForwardMovementInput(float ScaleValue)
 }
 
 
-void AMainCharacter_Base::Tick(float DeltaTime)
+void AMainCharacter_Base::Roll()
 {
-	Super::Tick(DeltaTime);
-	StatsComp->OnRegenStaminaRequestDelegate.Broadcast();
-	StatsComp->OnRegenManaRequestDelegate.Broadcast();
+	PlayerActionsComp->Roll();
+}
+
+
+void AMainCharacter_Base::Sprint(bool IsSprinting)
+{
+	if (IsSprinting) PlayerActionsComp->Sprint();
+	else PlayerActionsComp->Walk();
+}
+
+
+void AMainCharacter_Base::Attack()
+{
+	CombatComp->PlayerComboAttack();
+}
+
+
+void AMainCharacter_Base::Lockon()
+{
+	LockonComp->ToggleLockon();
+}
+
+void AMainCharacter_Base::AddXP()
+{
+	LevelComp->AddExperience(500);
+}
+
+void AMainCharacter_Base::TakeDamage()
+{
+	StatsComp->ReduceHealth(11.f);
 }
 
 
@@ -337,7 +374,7 @@ void AMainCharacter_Base::SetCanAttack(bool bCanAttack){CombatComp->SetCanAttack
 
 void AMainCharacter_Base::SetCanRoll(bool bCanRoll){PlayerActionsComp->SetCanRoll(bCanRoll);}
 
-void AMainCharacter_Base::SetCanMove(bool CanMove){ bCanMove = CanMove;}
+void AMainCharacter_Base::SetCanMove(bool CanMove){bCanMove = CanMove;}
 
 float AMainCharacter_Base::GetPhysicalDamage(){return StatsComp->GetStatValue(EStats::PhysicalStrength);}
 

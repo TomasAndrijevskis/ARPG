@@ -60,6 +60,18 @@ bool AMainCharacter_Warrior::CanTakeDamage(AActor* Opponent, float Damage, const
 }
 
 
+void AMainCharacter_Warrior::Attack()
+{
+	PlayerAnimInstance->bIsBlocking = false;
+	Super::Attack();
+}
+
+void AMainCharacter_Warrior::Block(bool IsBlocking)
+{
+	PlayerAnimInstance->bIsBlocking = IsBlocking;
+}
+
+
 float AMainCharacter_Warrior::GetDamageMultiplier()
 {
 	if (AbilityComp_DamageIncrease->IsAbilityActive()) return AbilityComp_DamageIncrease->GetEnhancedDamageMultiplier();

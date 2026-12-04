@@ -2,12 +2,15 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "InputActionValue.h"
 #include "Data/SpawnPoint.h"
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/Interactable.h"
 #include "ARPG_PlayerController.generated.h"
 
 
+class UDA_InputActions;
+class UInputMappingContext;
 class AHUD_Base;
 class UTransitionAnim;
 class ABoss;
@@ -27,10 +30,6 @@ public:
 	void HandleBonfireInteraction(const FSpawnPoint& LastSpawnPoint);
 	
 	void HandleBonfireWidgetQuit();
-	
-	void SetIsInMagicalCubeRange(const bool bNewIsInMagicalCubeRange);
-
-	void SetIsInMagicalSphereRange(const bool bNewIsInMagicalSphereRange);
 	
 	UFUNCTION()
 	void LoadToMainMenu();
@@ -65,7 +64,7 @@ public:
 	void OnDeathAnimationFinished();
 	
 	TSubclassOf<UTransitionAnim> GetTransitionAnimClass() {return TransitionAnimClass;}
-
+	
 	FOnBonfireInteractionFinished FOnBonfireInteractionFinishedDelegate;
 
 	FOnPlayerDied OnPlayerDiedDelegate;
@@ -74,9 +73,11 @@ protected:
 	
 	virtual void BeginPlay() override;
 
+	virtual void SetupInputComponent() override;
+	
 private:
 
-	UFUNCTION(BlueprintCallable, meta = (AllowPrivateAccess = true))
+	UFUNCTION()
 	void Interact();
 	
 	void QuitGame() const;
@@ -87,8 +88,35 @@ private:
 
 	void HandleGamePause(const bool bIsGamePaused);
 
-	UFUNCTION(BlueprintCallable)
+	UFUNCTION()
 	void TogglePauseWidget();
+
+	UFUNCTION()
+	void HandleMovement(const FInputActionValue& Value);
+
+	UFUNCTION()
+	void HandleCamera(const FInputActionValue& Value);
+
+	UFUNCTION()
+	void HandleRoll();
+
+	UFUNCTION()
+	void HandleAttack();
+
+	UFUNCTION()
+	void HandleLockon();
+
+	UFUNCTION()
+	void HandleSprint(const FInputActionValue& Value);
+
+	UFUNCTION()
+	void HandleBlock(const FInputActionValue& Value);
+
+	UFUNCTION()
+	void HandleAddXP();
+
+	UFUNCTION()
+	void HandleTakeDamage();
 	
 	UPROPERTY()
 	AHUD_Base* HUD;
@@ -103,15 +131,11 @@ private:
 
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<UTransitionAnim> TransitionAnimClass;
-	
-	bool bIsAbilityScreenOpened = false;
-	
-	bool bIsStatsScreenOpened = false;
 
-	bool bIsInMagicalCubeRange = false;
+	UPROPERTY(EditDefaultsOnly)
+	TObjectPtr<UInputMappingContext> DefaultMappingContext;
 
-	bool bIsInMagicalSphereRange = false;
-
-	bool bIsItemOverlapped = false;
+	UPROPERTY(EditDefaultsOnly)
+	UDA_InputActions* InputActions;
 	
 };

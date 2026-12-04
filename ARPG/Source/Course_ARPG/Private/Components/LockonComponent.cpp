@@ -87,10 +87,10 @@ void ULockonComponent::EndLockon()
 }
 
 
-void ULockonComponent::ToggleLockon(const float Radius)
+void ULockonComponent::ToggleLockon()
 {
 	if (IsValid(CurrentTargetActor)) EndLockon();
-	else StartLockon(Radius);
+	else StartLockon(AcceptDistance);
 }
 
 

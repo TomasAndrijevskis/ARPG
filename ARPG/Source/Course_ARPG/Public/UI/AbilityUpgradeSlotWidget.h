@@ -31,8 +31,6 @@ public:
 	void InitializeAbilityUpgradeSlot(class UAbilityComponent_Player* AbilityComp);
 	
 protected:
-
-	virtual void NativeConstruct() override;
 	
 	UPROPERTY()
 	UAbilityComponent_Player* AbilityComp_Ref;
@@ -94,9 +92,6 @@ private:
 
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<UDescriptionWidget> UpgradeDescriptionClass;
-
-	UPROPERTY()
-	AMainCharacter_Base* PlayerRef;
 
 	UPROPERTY()
 	UDescriptionWidget* DescriptionWidgetRef;

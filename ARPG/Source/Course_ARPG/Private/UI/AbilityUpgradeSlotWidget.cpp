@@ -1,10 +1,8 @@
 
 #include "UI/AbilityUpgradeSlotWidget.h"
-#include "Characters/Player/MainCharacter_Base.h"
 #include "Combat/Abilities/Base/AbilityComponent_Player.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
-#include "Kismet/GameplayStatics.h"
 #include "UI/DescriptionWidget.h"
 #include "UI/Buttons/MenuButtonBase.h"
 
@@ -19,13 +17,6 @@ void UAbilityUpgradeSlotWidget::InitializeAbilityUpgradeSlot(UAbilityComponent_P
 	SetAbilityIconEnabled();
 	SetupButtonCallbacks();
 	SetRequiredPointsText();
-}
-
-
-void UAbilityUpgradeSlotWidget::NativeConstruct()
-{
-	Super::NativeConstruct();
-	PlayerRef = Cast<AMainCharacter_Base>(UGameplayStatics::GetPlayerPawn(GetWorld(), 0));
 }
 
 
@@ -108,7 +99,6 @@ void UAbilityUpgradeSlotWidget::SetRequiredPointsText()
 
 void UAbilityUpgradeSlotWidget::UpgradeAbility()
 {
-	if (!PlayerRef) return;
 	AbilityComp_Ref->UpgradeAbility();
 	SetUpgradeButtonText(AbilityComp_Ref->IsAbilityMaxLevel());
 	SetAbilityIconEnabled();

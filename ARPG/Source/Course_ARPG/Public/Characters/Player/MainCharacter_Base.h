@@ -45,6 +45,10 @@ public:
 
 	virtual void Tick(float DeltaTime) override;
 	
+	void HandleSideMovementInput(const float ScaleValue);
+	
+	void HandleForwardMovementInput(const float ScaleValue);
+	
 	virtual float GetPhysicalDamage() override;
 
 	virtual float GetMagicalDamage() const override;
@@ -135,6 +139,20 @@ public:
 
 	void SetCanMove(bool CanMove);
 
+	void Roll();
+
+	void Sprint(bool IsSprinting);
+	
+	virtual void Attack();
+
+	void Lockon();
+
+	virtual void Block(bool IsBlocking){};
+
+	void AddXP();
+
+	void TakeDamage();
+	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	ULockonComponent* LockonComp;
 
@@ -191,12 +209,6 @@ private:
 
 	void BindDelegates();
 
-	UFUNCTION(BlueprintCallable)
-	void HandleSideMovementInput(float ScaleValue);
-
-	UFUNCTION(BlueprintCallable)
-	void HandleForwardMovementInput(float ScaleValue);
-
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UAnimMontage> HurtAnimMontage;
 	
@@ -216,4 +228,5 @@ private:
 	int UsedAbilityPoints = 0;
 
 	bool bCanMove = true;
+	
 };

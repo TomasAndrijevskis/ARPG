@@ -25,6 +25,8 @@ public:
 
 	bool IsLocked() const;
 
+	UFUNCTION()
+	void ToggleLockon();
 	
 	UPROPERTY()
 	AActor* CurrentTargetActor;
@@ -39,13 +41,13 @@ protected:
 
 	UFUNCTION()
 	void StartLockon(const float Radius);
-
-	UFUNCTION(BlueprintCallable)
-	void ToggleLockon(const float Radius);
-
+	
 	UPROPERTY(EditAnywhere)
 	float BreakDistance = 1000.f;
 
+	UPROPERTY(EditDefaultsOnly)
+	float AcceptDistance = 1500.f;
+	
 private:
 
 	UPROPERTY()
