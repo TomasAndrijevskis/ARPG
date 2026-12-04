@@ -1,6 +1,7 @@
 
 #include "Characters/Enemy/Boss_Fey.h"
 #include "BehaviorTree/BlackboardComponent.h"
+#include "Characters/Enemy/EnemyController.h"
 #include "Data/EStats.h"
 #include "Combat/Abilities/EnemyAbilities/AbComp_PoisonExplosion.h"
 #include "Combat/Abilities/EnemyAbilities/AbComp_SummonMinions.h"
@@ -35,15 +36,15 @@ void ABoss_Fey::HandleBehaviour()
 void ABoss_Fey::SwitchToMeleeAttack()
 {
 	MeleeAttacksCounter++;
-	GetBlackboardComp()->SetValueAsEnum(TEXT("CurrentState"), static_cast<uint8>(EEnemyStates::Melee));
+	GetEnemyController()->GetBlackboardComp()->SetValueAsEnum(TEXT("CurrentState"), static_cast<uint8>(EEnemyStates::Melee));
 }
 
 
 void ABoss_Fey::HandleSummonMinions()
 {
-	GetBlackboardComp()->SetValueAsInt(TEXT("SummonTimes"), SummonCounter);
+	GetEnemyController()->GetBlackboardComp()->SetValueAsInt(TEXT("SummonTimes"), SummonCounter);
 	SummonCounter++;
-	GetBlackboardComp()->SetValueAsEnum(TEXT("CurrentState"), static_cast<uint8>(EEnemyStates::Summon));
+	GetEnemyController()->GetBlackboardComp()->SetValueAsEnum(TEXT("CurrentState"), static_cast<uint8>(EEnemyStates::Summon));
 }
 
 

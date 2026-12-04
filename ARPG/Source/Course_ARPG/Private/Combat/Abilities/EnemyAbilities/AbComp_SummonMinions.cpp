@@ -2,25 +2,28 @@
 #include "Combat/Abilities/EnemyAbilities/AbComp_SummonMinions.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "Characters/Enemy/EnemyCharacter.h"
+#include "Characters/Enemy/EnemyController.h"
 #include "Characters/Enemy/Minion_Fey.h"
 
 
 void UAbComp_SummonMinions::StartAbility()
 {
-	const AEnemyCharacter* CharacterRef = Cast<AEnemyCharacter>(GetOwner());
-	if (!CharacterRef) return;
-	const int SummonAttempt = CharacterRef->GetBlackboardComp()->GetValueAsInt(TEXT("SummonTimes"));
-	const int AmountToSummon = MinionSpawnAmount[SummonAttempt];
-	for (int i = 0; i < AmountToSummon; i++)
+	if (const AEnemyCharacter* CharacterRef = Cast<AEnemyCharacter>(GetOwner()))
 	{
-		FVector SpawnLocation = CharacterRef->GetActorLocation();
-		SpawnLocation.X += GetRandomSpawnDistance();
-		SpawnLocation.Y += GetRandomSpawnDistance();
+		const int SummonAttempt = CharacterRef->GetEnemyController()->GetBlackboardComp()->GetValueAsInt(TEXT("SummonTimes"));
+		const int AmountToSummon = MinionSpawnAmount[SummonAttempt];
+		for (int i = 0; i < AmountToSummon; i++)
+		{
+			FVector SpawnLocation = CharacterRef->GetActorLocation();
+			SpawnLocation.X += GetRandomSpawnDistance();
+			SpawnLocation.Y += GetRandomSpawnDistance();
 	
-		FActorSpawnParameters SpawnParameters;
-		SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
-		GetWorld()->SpawnActor<AMinion_Fey>(MinionClass, SpawnLocation, CharacterRef->GetActorRotation(), SpawnParameters);
+			FActorSpawnParameters SpawnParameters;
+			SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+			GetWorld()->SpawnActor<AMinion_Fey>(MinionClass, SpawnLocation, CharacterRef->GetActorRotation(), SpawnParameters);
+		}
 	}
+	
 }
 
 

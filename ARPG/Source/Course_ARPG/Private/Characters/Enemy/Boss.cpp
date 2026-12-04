@@ -1,6 +1,5 @@
 
 #include "Characters/Enemy/Boss.h"
-#include "BehaviorTree/BlackboardComponent.h"
 #include "Blueprint/UserWidget.h"
 #include "Characters/Player/ARPG_PlayerState.h"
 #include "Data/EStats.h"
@@ -20,20 +19,9 @@ void ABoss::CreateHealthWidget()
 	{
 		HealthBarWidgetRef->AddToViewport();
 		HealthBarWidgetRef->SetHealth(StatsComp->GetStatPercentage(EStats::Health, EStats::MaxHealth));
-		HealthBarWidgetRef->SetBossName(GetBossName());
+		Cast<UBossHealthBar>(HealthBarWidgetRef)->SetBossName(GetBossName());
 		StatsComp->OnHealthPercentUpdateDelegate.AddUObject(HealthBarWidgetRef, &UBossHealthBar::SetHealth);
 		StatsComp->OnHealthPercentUpdateDelegate.AddUObject(this, &ABoss::CheckSecondPhase);
-	}
-}
-
-
-void ABoss::DetectPawn(APawn* DetectedPawn, APawn* PawnToDetect, EEnemyStates NewEnemyState)
-{
-	if (GetBlackboardComp())
-	{
-		EEnemyStates CurrentState = static_cast<EEnemyStates>(GetBlackboardComp()->GetValueAsEnum(TEXT("CurrentState")));
-		if (DetectedPawn != PawnToDetect || CurrentState != EEnemyStates::Idle) return;
-		GetBlackboardComp()->SetValueAsEnum(TEXT("CurrentState"), static_cast<uint8>(NewEnemyState));
 	}
 }
 
@@ -80,7 +68,8 @@ void ABoss::CheckSecondPhase(const float CurrentHealthPercent)
 	if (CurrentHealthPercent <= SecondPhaseHealthPercent && !IsSecondPhaseActive())
 	{
 		SetCanTakeDamage(false);
-		GetBlackboardComp()->SetValueAsEnum(TEXT("CurrentState"), static_cast<uint8>(EEnemyStates::PhaseTransition));
+		//GetBlackboardComp()->SetValueAsEnum(TEXT("CurrentState"), static_cast<uint8>(EEnemyStates::PhaseTransition));
+		// Create phase component
 	}
 }
 
@@ -90,18 +79,6 @@ void ABoss::ActivateSecondPhase()
 	bSecondPhase = true;
 	SetCanTakeDamage(true);
 	StatsComp->SetStatValue(EStats::PhysicalStrength, StatsComp->GetStatValue(EStats::PhysicalStrength) * DamageMultiplier);
-}
-
-
-void ABoss::CreateStatusEffectIcon(UTexture2D* Icon, UStatusEffectsComponent* StatusEffectsCompRef)
-{
-	HealthBarWidgetRef->CreateStatusEffectIcon(Icon, StatusEffectsCompRef);
-}
-
-
-void ABoss::ChangeHealthBarColor(bool IsMarked)
-{
-	HealthBarWidgetRef->SetHealthBarColor(IsMarked);
 }
 
 
@@ -119,5 +96,3 @@ bool ABoss::IsSecondPhaseActive() const{return bSecondPhase;}
 bool ABoss::GetCanTakeDamage() const{return bCanTakeDamage;}
 
 FText ABoss::GetBossName() const{return BossName;}
-
-UBossHealthBar* ABoss::GetBossWidget() const{return HealthBarWidgetRef;}

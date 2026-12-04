@@ -55,6 +55,8 @@ public:
 	
 	virtual void EndLockonWithActor(AActor* ActorRef) override;
 
+	virtual void GiveRewardXP(int32 XP) override;
+	
 	virtual bool CanTakeDamage(AActor* Opponent, float Damage, const UDamageType* DamageType) const override;
 	
 	UFUNCTION()
@@ -113,8 +115,8 @@ public:
 
 	void CreateAbilityIconWithTimer(float Duration, UTexture2D* Image, UAbilityComponent_Base* AbilityCompRef);
 
-	void CreateAbilityIconWithAmount(float Amount, UTexture2D* Icon, UStatsComponent* StatsCompRef, const FString& Keyword);
-	*/
+	void CreateAbilityIconWithAmount(float Amount, UTexture2D* Icon, UStatsComponent* StatsCompRef, const FString& Keyword);*/
+	
 	AActor* GetCurrentTargetActor() const;
 	
 	void CalculateStat(EAttributes Attribute, EStats Stat) const;

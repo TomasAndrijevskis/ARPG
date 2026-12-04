@@ -28,6 +28,8 @@ public:
 	UFUNCTION()
 	void ToggleLockon();
 	
+	void EndLockonWithActor(AActor* ActorRef);
+
 	UPROPERTY()
 	AActor* CurrentTargetActor;
 	

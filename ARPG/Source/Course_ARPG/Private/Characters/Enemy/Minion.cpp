@@ -1,6 +1,5 @@
 
 #include "Characters/Enemy/Minion.h"
-#include "BehaviorTree/BlackboardComponent.h"
 #include "Data/EStats.h"
 #include "Components/StatsComponent.h"
 #include "Components/WidgetComponent.h"
@@ -38,20 +37,6 @@ void AMinion::Tick(float DeltaTime)
 }
 
 
-void AMinion::DetectPawn(APawn* DetectedPawn, APawn* PawnToDetect, EEnemyStates NewEnemyState)
-{
-	if (GetBlackboardComp())
-	{
-		EEnemyStates CurrentState = static_cast<EEnemyStates>(GetBlackboardComp()->GetValueAsEnum(TEXT("CurrentState")));
-		if (NewEnemyState == CurrentState) return;
-		if (DetectedPawn != PawnToDetect || (CurrentState != EEnemyStates::Patrol && CurrentState != EEnemyStates::GoingBack && CurrentState != EEnemyStates::Idle)) return;
-		if (CurrentState == EEnemyStates::Patrol) GetBlackboardComp()->SetValueAsBool(TEXT("IsPatrolling"), false);
-		if (CurrentState == EEnemyStates::GoingBack) GetBlackboardComp()->SetValueAsBool(TEXT("IsGoingBack"), false);
-		GetBlackboardComp()->SetValueAsEnum(TEXT("CurrentState"), static_cast<uint8>(NewEnemyState));
-	}
-}
-
-
 void AMinion::CreateHealthWidget()
 {
 	if (HealthBarWidgetClass)
@@ -66,18 +51,3 @@ void AMinion::CreateHealthWidget()
 		}
 	}
 }
-
-
-void AMinion::CreateStatusEffectIcon(UTexture2D* Icon, UStatusEffectsComponent* StatusEffectsCompRef)
-{
-	HealthBarWidgetRef->CreateStatusEffectIcon(Icon, StatusEffectsCompRef);
-}
-
-
-void AMinion::ChangeHealthBarColor(bool IsMarked)
-{
-	HealthBarWidgetRef->SetHealthBarColor(IsMarked);
-}
-
-
-UMinionHealthBar* AMinion::GetMinionWidget() const{return HealthBarWidgetRef;}

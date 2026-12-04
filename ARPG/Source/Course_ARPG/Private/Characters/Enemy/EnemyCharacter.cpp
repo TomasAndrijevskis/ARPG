@@ -1,17 +1,12 @@
 
 #include "Characters/Enemy/EnemyCharacter.h"
-#include "AIController.h"
-#include "BrainComponent.h"
-#include "BehaviorTree/BlackboardComponent.h"
-#include "Characters/Player/ARPG_PlayerController.h"
+#include "Characters/Enemy/EnemyController.h"
 #include "Data/EStats.h"
 #include "Characters/Player/MainCharacter_Base.h"
 #include "Combat/DamageTypes.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/CombatComponent_CloseRange.h"
 #include "Components/CombatComponent_LongRange.h"
-#include "Interfaces/MainPlayer.h"
-#include "Components/LevelingComponent.h"
 #include "Components/SphereComponent.h"
 #include "Components/StatsComponent.h"
 #include "Components/StatusEffectHelpers/FireEffectManager.h"
@@ -36,14 +31,7 @@ AEnemyCharacter::AEnemyCharacter()
 void AEnemyCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-
-	FTimerHandle TimerHandle;
-	GetWorld()->GetTimerManager().SetTimer(TimerHandle, this, &AEnemyCharacter::SetupAI, .1f, false);
-
-	if (AARPG_PlayerController* PC = Cast<AARPG_PlayerController>(UGameplayStatics::GetPlayerController(this, 0)))
-	{
-		PC->OnPlayerDiedDelegate.AddUObject(this, &AEnemyCharacter::HandlePlayerDeath);
-	}
+	
 	StatsComp->OnZeroHealthDelegate.AddUObject(this, &AEnemyCharacter::HandleDeath);
 	OnTakeAnyDamage.AddDynamic(this, &AEnemyCharacter::ReceiveDamage);
 	SetResistances();
@@ -57,6 +45,7 @@ void AEnemyCharacter::BeginPlay()
 	RangeComp = FindComponentByClass<UCombatComponent_LongRange>();
 }
 
+
 void AEnemyCharacter::LoadConfigData()
 {
 	Super::LoadConfigData();
@@ -69,42 +58,26 @@ void AEnemyCharacter::LoadConfigData()
 	InitialState = CharacterData->InitialState;
 	RewardXP = CharacterData->RewardXP;
 	bRandomAttacks = CharacterData->bRandomAttacks;
+	OnDataLoaded();
 }
 
 
-void AEnemyCharacter::SetupAI()
+void AEnemyCharacter::OnDataLoaded()
 {
-	ControllerRef = GetController<AAIController>();
-	if (ControllerRef)
-	{
-		ControllerRef->RunBehaviorTree(BehaviorTree);
-		BlackboardComp = ControllerRef->GetBlackboardComponent();
-		BlackboardComp->SetValueAsVector(TEXT("StartLocation"), GetActorLocation());
-		BlackboardComp->SetValueAsRotator(TEXT("StartRotation"), GetActorRotation());
-		BlackboardComp->SetValueAsEnum(TEXT("CurrentState"), static_cast<uint8>(InitialState));
-		if (InitialState == EEnemyStates::Patrol)
-			BlackboardComp->SetValueAsBool(TEXT("IsPatrolling"), true);
-	}
-}
-
-
-void AEnemyCharacter::HandlePlayerDeath()
-{
-	if (ControllerRef)
-		ControllerRef->GetBlackboardComponent()->SetValueAsEnum(TEXT("CurrentState"), static_cast<uint8>(EEnemyStates::GameOver));
+	if (EnemyController) EnemyController->SetupAI();
 }
 
 
 void AEnemyCharacter::HandleDeath()
 {
-	if (!DeathAnimMontage) return;
-	float DeathAnimDuration = PlayAnimMontage(DeathAnimMontage);
-	if (ControllerRef) ControllerRef->GetBrainComponent()->StopLogic("Defeated");
+	float DeathAnimDuration = 0.f;
+	if (DeathAnimMontage) DeathAnimDuration = PlayAnimMontage(DeathAnimMontage);
+	 
+	if (AEnemyController* EC = Cast<AEnemyController>(GetController()))
+	{
+		EC->HandleDeath();
+	}
 	FindComponentByClass<UCapsuleComponent>()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	IMainPlayer* MainPlayerInterfaceRef = GetWorld()->GetFirstPlayerController()->GetPawn<IMainPlayer>();
-	if (!MainPlayerInterfaceRef) return;
-	MainPlayerInterfaceRef->EndLockonWithActor(this);
-	GiveRewardXP();
 	OnEnemyDiedDelegate.Broadcast(this);
 	FTimerHandle DestroyTimerHandle;
 	GetWorld()->GetTimerManager().SetTimer(DestroyTimerHandle, this, &AEnemyCharacter::FinishedDeathAnim, DeathAnimDuration, false);
@@ -117,15 +90,15 @@ void AEnemyCharacter::FinishedDeathAnim()
 }
 
 
-void AEnemyCharacter::GiveRewardXP()
+void AEnemyCharacter::CreateStatusEffectIcon(UTexture2D* Icon, UStatusEffectsComponent* StatusEffectsCompRef)
 {
-	if (AMainCharacter_Base* PlayerRef = Cast<AMainCharacter_Base>(UGameplayStatics::GetPlayerCharacter(this,0)))
-	{
-		if (ULevelingComponent* LevelComp = PlayerRef->GetComponentByClass<ULevelingComponent>())
-		{
-			LevelComp->AddExperience(RewardXP);
-		}
-	}
+	HealthBarWidgetRef->CreateStatusEffectIcon(Icon, StatusEffectsCompRef);
+}
+
+
+void AEnemyCharacter::ChangeHealthBarColor(bool IsMarked)
+{
+	HealthBarWidgetRef->SetHealthBarColor(IsMarked);
 }
 
 
@@ -149,8 +122,7 @@ void AEnemyCharacter::SetResistances()
 
 float AEnemyCharacter::GetSightRadius() const
 {
-	UPawnSensingComponent* SensingComp = FindComponentByClass<UPawnSensingComponent>();
-	if (SensingComp) return SensingComp->SightRadius;
+	if (UPawnSensingComponent* SensingComp = FindComponentByClass<UPawnSensingComponent>()) return SensingComp->SightRadius;
 	return 0;
 }
 
@@ -174,18 +146,6 @@ FVector AEnemyCharacter::GetTargetLocation(float DefaultSpawnDistance)
 }
 
 
-void AEnemyCharacter::SetInitialState(const EEnemyStates NewState){InitialState = NewState;}
- 
-void AEnemyCharacter::SetCanApplyDamage(bool NewCanApplyDamage){bCanApplyDamage = NewCanApplyDamage;}
-
-UBlackboardComponent* AEnemyCharacter::GetBlackboardComp() const{return BlackboardComp;}
-
-EEnemyStates AEnemyCharacter::GetInitialState() const{return InitialState;}
-
-bool AEnemyCharacter::CanApplyDamage() const{return bCanApplyDamage;}
-
-TSubclassOf<UDamageTypeBase> AEnemyCharacter::GetDamageType() const{return BaseAttackDamageType;}
-
 float AEnemyCharacter::GetPhysicalDamage(){return StatsComp->GetStatValue(EStats::PhysicalStrength);}
 
 float AEnemyCharacter::GetMagicalDamage() const{return StatsComp->GetStatValue(EStats::MagicalStrength);}
@@ -195,5 +155,3 @@ float AEnemyCharacter::GetMeleeRange() const{return StatsComp->GetStatValue(ESta
 float AEnemyCharacter::GetRangeDistance() const{return StatsComp->GetStatValue(EStats::RangeDistance);}
 
 float AEnemyCharacter::GetElementalDamageModificator() const{return StatsComp->GetStatValue(EStats::ElementalDamageModificator);}
-
-AAIController* AEnemyCharacter::GetAIController() const{return ControllerRef;}

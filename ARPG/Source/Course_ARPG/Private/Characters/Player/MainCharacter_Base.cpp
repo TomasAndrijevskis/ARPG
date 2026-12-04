@@ -135,7 +135,7 @@ void AMainCharacter_Base::AddXP()
 
 void AMainCharacter_Base::TakeDamage()
 {
-	StatsComp->ReduceHealth(11.f);
+	ReceiveDamage(this, 11.f, nullptr, nullptr, nullptr);
 }
 
 
@@ -162,6 +162,12 @@ void AMainCharacter_Base::EndLockonWithActor(AActor* ActorRef)
 {
 	if (ActorRef != LockonComp->CurrentTargetActor) return;
 	LockonComp->EndLockon();
+}
+
+
+void AMainCharacter_Base::GiveRewardXP(int32 XP)
+{
+	LevelComp->AddExperience(XP);
 }
 
 

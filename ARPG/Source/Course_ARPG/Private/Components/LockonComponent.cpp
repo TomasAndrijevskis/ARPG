@@ -74,6 +74,13 @@ void ULockonComponent::StartLockon(const float Radius)
 }
 
 
+void ULockonComponent::EndLockonWithActor(AActor* ActorRef)
+{
+	if (ActorRef != CurrentTargetActor) return;
+	EndLockon();
+}
+
+
 void ULockonComponent::EndLockon()
 {
 	IEnemy::Execute_OnDeselect(CurrentTargetActor);

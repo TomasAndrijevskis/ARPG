@@ -1,8 +1,8 @@
 
 #include "Animations/Enemy/AnimInstance_Grux.h"
-#include "AIController.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "Characters/Enemy/EnemyCharacter.h"
+#include "Characters/Enemy/EnemyController.h"
 #include "Components/CombatComponent_LongRange.h"
 
 
@@ -19,9 +19,9 @@ void UAnimInstance_Grux::HandleLongRangeAttack()
 void UAnimInstance_Grux::HandleChargeStart(const bool bIsReadyToCharge) const
 {
 	if (!PawnRef) return;
-	if (AEnemyCharacter* Enemy = Cast<AEnemyCharacter>(PawnRef))
+	if (AEnemyCharacter* EnemyRef = Cast<AEnemyCharacter>(PawnRef))
 	{
-		Enemy->GetAIController()->GetBlackboardComponent()->SetValueAsBool(BlackboardChargeKey, bIsReadyToCharge);
+		EnemyRef->GetEnemyController()->GetBlackboardComp()->SetValueAsBool(BlackboardChargeKey, bIsReadyToCharge);
 	}
 }
 

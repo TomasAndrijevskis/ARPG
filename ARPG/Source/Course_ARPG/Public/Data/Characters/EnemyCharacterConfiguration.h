@@ -21,7 +21,7 @@ public:
 	EEnemyStates InitialState;
 	
 	UPROPERTY(EditAnywhere)
-	float RewardXP;
+	int32 RewardXP;
 
 	UPROPERTY(EditAnywhere)
 	bool bRandomAttacks;

@@ -17,9 +17,7 @@ class COURSE_ARPG_API ABoss : public AEnemyCharacter
 public:
 	
 	virtual void CreateHealthWidget() override;
-
-	virtual void DetectPawn(APawn* DetectedPawn, APawn* PawnToDetect, EEnemyStates NewEnemyState) override;
-
+	
 	virtual float GetAttackAnimReductionTime() const override;
 
 	FText GetBossName() const;
@@ -32,15 +30,6 @@ public:
 
 	bool GetCanTakeDamage() const;
 
-	UBossHealthBar* GetBossWidget() const;
-
-	virtual void CreateStatusEffectIcon(UTexture2D* Icon, UStatusEffectsComponent* StatusEffectsCompRef) override;
-	
-	virtual void ChangeHealthBarColor(bool IsMarked) override;
-
-	UPROPERTY(BlueprintReadOnly)
-	UBossHealthBar* HealthBarWidgetRef;
-	
 protected:
 
 	virtual void HandleDeath() override;

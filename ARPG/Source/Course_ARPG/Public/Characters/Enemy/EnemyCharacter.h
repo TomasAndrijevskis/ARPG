@@ -10,6 +10,7 @@
 #include "EnemyCharacter.generated.h"
 
 
+class AEnemyController;
 class UCombatComponent_LongRange;
 class UCombatComponent_CloseRange;
 class UEnemyHealthBar;
@@ -38,11 +39,8 @@ class COURSE_ARPG_API AEnemyCharacter : public AARPG_Character_Base, public IEne
 public:
 
 	AEnemyCharacter();
-	
-	UFUNCTION(BlueprintCallable)
-	virtual void DetectPawn(APawn* DetectedPawn, APawn* PawnToDetect, EEnemyStates NewEnemyState){};
 
-	virtual float GetAnimDuration() const override {return MeleeComp ? MeleeComp->AnimDuration : 0.f;};
+	virtual float GetAnimDuration() const override {return MeleeComp ? MeleeComp->AnimDuration : 0.f;}
 	
 	virtual float GetPhysicalDamage() override;
 
@@ -57,33 +55,38 @@ public:
 	UFUNCTION(BlueprintCallable)
 	virtual void CreateHealthWidget(){};
 
-	AAIController* GetAIController() const;
-
 	float GetSightRadius() const;
-	
-	UBlackboardComponent* GetBlackboardComp() const;
 
 	UFUNCTION()
-	EEnemyStates GetInitialState() const;
+	EEnemyStates GetInitialState() const {return InitialState;}
 
-	void SetInitialState(const EEnemyStates NewState);
+	void SetInitialState(const EEnemyStates NewState) {InitialState = NewState;}
 
-	virtual void CreateStatusEffectIcon(UTexture2D* Icon, UStatusEffectsComponent* StatusEffectsCompRef){};
+	virtual void CreateStatusEffectIcon(UTexture2D* Icon, UStatusEffectsComponent* StatusEffectsCompRef);
 
 	virtual void RemoveStatusEffectIcon(){}
 
-	virtual void ChangeHealthBarColor(bool IsMarked){};
+	void ChangeHealthBarColor(bool IsMarked);
 	
-	virtual TSubclassOf<UDamageTypeBase> GetDamageType() const override;
+	virtual TSubclassOf<UDamageTypeBase> GetDamageType() const override {return BaseAttackDamageType;};
 	
-	bool CanApplyDamage() const;
+	bool CanApplyDamage() const {return bCanApplyDamage;};
 
-	void SetCanApplyDamage(bool NewCanApplyDamage);
+	void SetCanApplyDamage(bool NewCanApplyDamage) {bCanApplyDamage = NewCanApplyDamage;};
 
 	float GetResistanceStatValue(const UDamageType* DamageType);
 
 	virtual FVector GetTargetLocation(float DefaultSpawnDistance) override;
 
+	UBehaviorTree* GetBehaviorTree() const {return BehaviorTree;}
+
+	int32 GetXP() const {return RewardXP;}
+
+	void SetController(AEnemyController* NewController) {EnemyController = NewController;}
+
+	UFUNCTION(BlueprintCallable)
+	AEnemyController* GetEnemyController() const {return EnemyController ? EnemyController : nullptr;}
+	
 	UPROPERTY(BlueprintReadOnly, EditAnywhere)
 	UTraceComponent* TraceComp;
 
@@ -113,8 +116,6 @@ protected:
 	UFUNCTION()
 	virtual void HandleDeath();
 
-	void GiveRewardXP();
-
 	UFUNCTION()
 	virtual void ReceiveDamage(AActor* DamagedActor, const float Damage, const class UDamageType* DamageType, class AController* InstigatedBy, AActor* DamageCauser);
 
@@ -124,27 +125,26 @@ protected:
 	UPROPERTY(EditDefaultsOnly)
 	UEnemyCharacterConfiguration* CharacterData;
 
+	UPROPERTY(BlueprintReadOnly)
+	UEnemyHealthBar* HealthBarWidgetRef;
+	
 	UPROPERTY(VisibleAnywhere)
 	bool bRandomAttacks;
 	
 private:
-
-	UFUNCTION()
-	void SetupAI();
-	
-	UFUNCTION()
-	void HandlePlayerDeath();
 	
 	UFUNCTION()
 	void FinishedDeathAnim();
 
 	void SetResistances();
+
+	void OnDataLoaded();
 	
 	UPROPERTY(VisibleAnywhere)
 	EEnemyStates InitialState;
 	
 	UPROPERTY(VisibleAnywhere)
-	float RewardXP;
+	int32 RewardXP;
 
 	UPROPERTY(VisibleAnywhere)
 	TEnumAsByte<ECollisionChannel> CollisionChannel;
@@ -154,12 +154,9 @@ private:
 	
 	UPROPERTY(VisibleAnywhere)
 	USphereComponent* BlockingSphere;
-	
+
 	UPROPERTY()
-	AAIController* ControllerRef;
-	
-	UPROPERTY()
-	UBlackboardComponent* BlackboardComp;
+	AEnemyController* EnemyController;
 	
 	UPROPERTY(VisibleAnywhere)
 	bool bCanApplyDamage = true;

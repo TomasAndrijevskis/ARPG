@@ -79,7 +79,7 @@ void AARPG_PlayerController::SetupInputComponent()
 			//Test
 			if (InputActions->IA_TakeDamage)
 			{
-				InputComp->BindAction(InputActions->IA_TakeDamage, ETriggerEvent::Triggered, this, &AARPG_PlayerController::HandleTakeDamage);
+				InputComp->BindAction(InputActions->IA_TakeDamage, ETriggerEvent::Started, this, &AARPG_PlayerController::HandleTakeDamage);
 			}
 			if (InputActions->IA_AddXP)
 			{
