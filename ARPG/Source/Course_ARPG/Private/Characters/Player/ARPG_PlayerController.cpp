@@ -83,7 +83,7 @@ void AARPG_PlayerController::SetupInputComponent()
 			}
 			if (InputActions->IA_AddXP)
 			{
-				InputComp->BindAction(InputActions->IA_AddXP, ETriggerEvent::Triggered, this, &AARPG_PlayerController::HandleAddXP);
+				InputComp->BindAction(InputActions->IA_AddXP, ETriggerEvent::Started, this, &AARPG_PlayerController::HandleAddXP);
 			}
 		}
 	}
@@ -281,13 +281,12 @@ void AARPG_PlayerController::OnPlayerRequestedTeleport()
 
 void AARPG_PlayerController::SetPlayerInputEnabled(const bool IsEnabled)
 {
-	IsEnabled ? PlayerRef->EnableInput(this) : PlayerRef->DisableInput(this);
+	IsEnabled ? this->EnableInput(this) : this->DisableInput(this);
 }
 
 
 void AARPG_PlayerController::OnWidgetClosed()
 {
-	UE_LOG(LogTemp, Warning, TEXT("OnWidgetClosed"));
 	HandleGamePause(false);
 	GameInstanceRef->SaveAll();
 }
@@ -295,7 +294,6 @@ void AARPG_PlayerController::OnWidgetClosed()
 
 void AARPG_PlayerController::OnWidgetOpened()
 {
-	UE_LOG(LogTemp, Warning, TEXT("OnWidgetOpened"));
 	HandleGamePause(true);
 	GameInstanceRef->SaveAll();
 }

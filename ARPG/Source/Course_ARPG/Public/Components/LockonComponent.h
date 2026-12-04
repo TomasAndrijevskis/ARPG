@@ -43,7 +43,7 @@ protected:
 	void StartLockon(const float Radius);
 	
 	UPROPERTY(EditAnywhere)
-	float BreakDistance = 1000.f;
+	float BreakDistance = 1500.f;
 
 	UPROPERTY(EditDefaultsOnly)
 	float AcceptDistance = 1500.f;
