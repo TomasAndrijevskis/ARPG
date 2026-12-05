@@ -64,19 +64,20 @@ void AEnemyCharacter::LoadConfigData()
 
 void AEnemyCharacter::OnDataLoaded()
 {
-	if (EnemyController) EnemyController->SetupAI();
+	if (EnemyController)
+	{
+		EnemyController->OnConfigLoaded();
+		EnemyController->TrySetupAI();
+	}
 }
 
 
 void AEnemyCharacter::HandleDeath()
 {
-	float DeathAnimDuration = 0.f;
+	float DeathAnimDuration = .5f;
 	if (DeathAnimMontage) DeathAnimDuration = PlayAnimMontage(DeathAnimMontage);
 	 
-	if (AEnemyController* EC = Cast<AEnemyController>(GetController()))
-	{
-		EC->HandleDeath();
-	}
+	EnemyController->HandleDeath();
 	FindComponentByClass<UCapsuleComponent>()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	OnEnemyDiedDelegate.Broadcast(this);
 	FTimerHandle DestroyTimerHandle;

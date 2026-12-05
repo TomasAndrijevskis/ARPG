@@ -24,6 +24,8 @@ protected:
 
 	virtual void HandleDeath() override;
 	
+	virtual void LoadConfigData() override;
+	
 private:
 
 	UPROPERTY(EditAnywhere)

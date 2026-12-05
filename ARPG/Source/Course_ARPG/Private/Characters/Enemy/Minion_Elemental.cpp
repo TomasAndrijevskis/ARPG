@@ -2,6 +2,7 @@
 #include "Characters/Enemy/Minion_Elemental.h"
 #include "NiagaraComponent.h"
 #include "Components/CombatComponent_LongRange.h"
+#include "Data/Characters/EnemyCharacterConfiguration.h"
 #include "Kismet/GameplayStatics.h"
 #include "Particles/ParticleSystemComponent.h"
 
@@ -23,9 +24,19 @@ AMinion_Elemental::AMinion_Elemental()
 
 void AMinion_Elemental::HandleDeath()
 {
-	if (DeathParticleClass)
-		UGameplayStatics::SpawnEmitterAtLocation(this, DeathParticleClass,GetActorLocation(), FRotator::ZeroRotator, FVector3d(1.f, 1.f, 1.f), true );
 	Super::HandleDeath();
+	if (DeathParticleClass)
+	{
+		UGameplayStatics::SpawnEmitterAtLocation(this, DeathParticleClass, GetActorLocation(),
+			FRotator::ZeroRotator, FVector3d(1.f, 1.f, 1.f), true );
+	}
+}
+
+void AMinion_Elemental::LoadConfigData()
+{
+	if (!CharacterData) return;
+	if (CharacterData->DeathParticleClass) DeathParticleClass = CharacterData->DeathParticleClass;
+	Super::LoadConfigData();
 }
 
 

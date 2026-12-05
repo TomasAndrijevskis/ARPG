@@ -23,37 +23,26 @@ void AEnemyController::OnPossess(APawn* aPawn)
 	OwnerRef = Cast<AEnemyCharacter>(aPawn);
 	if (!OwnerRef) return;
 	OwnerRef->SetController(this);
+	TrySetupAI();
 }
 
 
 void AEnemyController::SetupAI()
 {
 	if (!OwnerRef) return;
-	RunBehaviorTree(OwnerRef->GetBehaviorTree());
-	BC = GetBlackboardComponent();
-	if (BC)
+	if (RunBehaviorTree(OwnerRef->GetBehaviorTree()))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("%s"), *OwnerRef->GetName())
-		BC->SetValueAsVector(TEXT("StartLocation"), OwnerRef->GetActorLocation());
-		BC->SetValueAsRotator(TEXT("StartRotation"), OwnerRef->GetActorRotation());
-		const EEnemyStates InitialState = OwnerRef->GetInitialState();
-		BC->SetValueAsEnum(TEXT("CurrentState"), static_cast<uint8>(InitialState));
-		if (InitialState == EEnemyStates::Patrol) BC->SetValueAsBool(TEXT("IsPatrolling"), true);
+		BC = GetBlackboardComponent();
+		if (BC)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("%s"), *OwnerRef->GetName())
+			BC->SetValueAsVector(TEXT("StartLocation"), OwnerRef->GetActorLocation());
+			BC->SetValueAsRotator(TEXT("StartRotation"), OwnerRef->GetActorRotation());
+			const EEnemyStates InitialState = OwnerRef->GetInitialState();
+			BC->SetValueAsEnum(TEXT("CurrentState"), static_cast<uint8>(InitialState));
+			if (InitialState == EEnemyStates::Patrol) BC->SetValueAsBool(TEXT("IsPatrolling"), true);
+		}
 	}
-}
-
-
-void AEnemyController::HandleDeath()
-{
-	if (!OwnerRef) return;
-	GetBrainComponent()->StopLogic("Defeated");
-	if (IMainPlayer* PlayerRef = GetWorld()->GetFirstPlayerController()->GetPawn<IMainPlayer>())
-	{
-		PlayerRef->EndLockonWithActor(this);
-		PlayerRef->GiveRewardXP(OwnerRef->GetXP());
-	}
-	OwnerRef = nullptr;
-	UnPossess();
 }
 
 
@@ -72,8 +61,34 @@ void AEnemyController::DetectPawn(APawn* DetectedPawn, APawn* PawnToDetect, EEne
 	}
 }
 
+void AEnemyController::TrySetupAI()
+{
+	if (OwnerRef && bIsConfigLoaded) SetupAI();
+}
+
+
+void AEnemyController::HandleDeath()
+{
+	if (!OwnerRef) return;
+	if (OwnerRef->GetBehaviorTree())
+	{
+		if (UBrainComponent* BrainComp = GetBrainComponent())
+		{
+			BrainComp->StopLogic("Defeated");
+		}
+	}
+		
+	if (IMainPlayer* PlayerRef = GetWorld()->GetFirstPlayerController()->GetPawn<IMainPlayer>())
+	{
+		PlayerRef->EndLockonWithActor(OwnerRef);
+		PlayerRef->GiveRewardXP(OwnerRef->GetXP());
+	}
+	OwnerRef = nullptr;
+	UnPossess();
+}
+
 
 void AEnemyController::HandlePlayerDeath()
 {
-	GetBlackboardComponent()->SetValueAsEnum(TEXT("CurrentState"), static_cast<uint8>(EEnemyStates::GameOver));
+	if (BC) BC->SetValueAsEnum(TEXT("CurrentState"), static_cast<uint8>(EEnemyStates::GameOver));
 }
