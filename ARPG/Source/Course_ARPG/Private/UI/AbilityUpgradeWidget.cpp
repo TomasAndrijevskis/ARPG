@@ -25,7 +25,7 @@ void UAbilityUpgradeWidget::CreateAbilityUpgradeScreen(UAbilityComponent_Player*
 	if (UAbilityUpgradeSlotWidget* AbilityUpgradeSlotRef = Cast<UAbilityUpgradeSlotWidget>(CreateWidget(this, AbilityUpgradeSlotClass)))
 	{
 		VerticalBox_Slots->AddChild(AbilityUpgradeSlotRef);
-		AbilityUpgradeSlotRef->InitializeAbilityUpgradeSlot(AbilityCompRef);
+		AbilityUpgradeSlotRef->Init(AbilityCompRef);
 	}
 }
 
@@ -45,6 +45,19 @@ void UAbilityUpgradeWidget::HandleVisibilityChanged(ESlateVisibility Vis)
 		}
 	}
 }
+
+
+void UAbilityUpgradeWidget::ResetDisplayData()
+{
+	for (const auto& ChildrenSlot : VerticalBox_Slots->GetAllChildren())
+	{
+		if (UAbilityUpgradeSlotWidget* AttributeSlot = Cast<UAbilityUpgradeSlotWidget>(ChildrenSlot))
+		{
+			AttributeSlot->ResetDisplayData();
+		}
+	}
+}
+
 
 void UAbilityUpgradeWidget::OnHeaderCreated()
 {

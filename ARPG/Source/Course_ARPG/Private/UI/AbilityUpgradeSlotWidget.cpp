@@ -7,7 +7,7 @@
 #include "UI/Buttons/MenuButtonBase.h"
 
 
-void UAbilityUpgradeSlotWidget::InitializeAbilityUpgradeSlot(UAbilityComponent_Player* AbilityComp)
+void UAbilityUpgradeSlotWidget::Init(UAbilityComponent_Player* AbilityComp)
 {
 	if (!AbilityComp) return;
 	AbilityComp_Ref = AbilityComp;
@@ -20,18 +20,27 @@ void UAbilityUpgradeSlotWidget::InitializeAbilityUpgradeSlot(UAbilityComponent_P
 }
 
 
+void UAbilityUpgradeSlotWidget::ResetDisplayData()
+{
+	SetUpgradeButtonText(false);
+	SetAbilityIconEnabled();
+	SetRequiredPointsText();
+	Button_UpgradeAbility->SetIsEnabled(true);
+}
+
+
 void UAbilityUpgradeSlotWidget::SetupButtonCallbacks()
 {
 	if (Button_UpgradeAbility)
 	{
-		Button_UpgradeAbility->OnButtonClickedDelegate.AddDynamic(this, &UAbilityUpgradeSlotWidget::UpgradeAbility);
+		Button_UpgradeAbility->OnButtonClickedDelegate.AddUniqueDynamic(this, &UAbilityUpgradeSlotWidget::UpgradeAbility);
 		HandleUpgradeButtonActions();
 		if (AbilityComp_Ref->IsAbilityMaxLevel()) Button_UpgradeAbility->SetIsEnabled(false);
 	}
 	if (Button_AbilityIcon)
 	{
-		Button_AbilityIcon->OnHovered.AddDynamic(this, &UAbilityUpgradeSlotWidget::CreateAbilityDescriptionWidget);
-		Button_AbilityIcon->OnUnhovered.AddDynamic(this, &UAbilityUpgradeSlotWidget::RemoveAbilityDescriptionWidget);
+		Button_AbilityIcon->OnHovered.AddUniqueDynamic(this, &UAbilityUpgradeSlotWidget::CreateAbilityDescriptionWidget);
+		Button_AbilityIcon->OnUnhovered.AddUniqueDynamic(this, &UAbilityUpgradeSlotWidget::RemoveAbilityDescriptionWidget);
 	}
 }
 

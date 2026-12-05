@@ -51,6 +51,10 @@ public:
 	void ToggleResetWidget();
 
 	void CreateDeathWidget();
+
+	void ResetAttributesWidget();
+
+	void ResetAbilityWidget();
 	
 protected:
 
@@ -74,7 +78,7 @@ private:
 	
 	void CreateResetMenu();
 
-	void ToggleWidget(UUserWidget* widgetToFocus);
+	void ToggleWidget(UUserWidget* WidgetToFocus);
 
 	void FocusOnGame();
 

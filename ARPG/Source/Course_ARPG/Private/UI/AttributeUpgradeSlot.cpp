@@ -30,6 +30,12 @@ void UAttributeUpgradeSlot::Init(const EAttributes& AttributeToImprove)
 }
 
 
+void UAttributeUpgradeSlot::ResetDisplayData()
+{
+	SetAttributeDisplayData();
+}
+
+
 void UAttributeUpgradeSlot::OnImproveAttributeClicked()
 {
 	ImproveAttribute();

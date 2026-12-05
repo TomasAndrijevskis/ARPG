@@ -34,6 +34,8 @@ class ULevelingComponent;
 class UStatusEffectsComponent;
 class UAnimInstance_Player;
 
+DECLARE_MULTICAST_DELEGATE(FOnAttributesReset);
+DECLARE_MULTICAST_DELEGATE(FOnAbilitiesReset);
 UCLASS(Blueprintable)
 class COURSE_ARPG_API AMainCharacter_Base : public AARPG_Character_Base, public IMainPlayer, public IFighter
 {
@@ -188,6 +190,10 @@ public:
 	UPROPERTY(BlueprintReadOnly)
 	UAnimInstance_Player* PlayerAnimInstance;
 
+	FOnAttributesReset OnAttributesResetDelegate;
+
+	FOnAbilitiesReset OnAbilitiesResetDelegate;
+	
 protected:
 
 	virtual void BeginPlay() override;

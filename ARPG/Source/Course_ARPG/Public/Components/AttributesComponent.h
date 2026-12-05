@@ -10,8 +10,8 @@
 
 class UAttributesData;
 class UDefaultAttributesData;
+
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnAttributeUpgraded, int);
-DECLARE_MULTICAST_DELEGATE(FOnAttributesReverted);
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class COURSE_ARPG_API UAttributesComponent : public UActorComponent
 {
@@ -32,8 +32,6 @@ public:
 	TArray<EAttributes>& GetAttributes();
 	
 	FOnAttributeUpgraded OnAttributeUpgradedDelegate;
-
-	FOnAttributesReverted OnAttributesRevertedDelegate;
 
 	float GetStatScalingCoefficient(EStats Stat);
 

@@ -161,10 +161,10 @@ void AHUD_Base::CreateDeathWidget()
 }
 
 
-void AHUD_Base::ToggleWidget(UUserWidget* widgetToFocus)
+void AHUD_Base::ToggleWidget(UUserWidget* WidgetToFocus)
 {
-	if (!IsValid(widgetToFocus)) return;
-	if (ActiveWidget == widgetToFocus)
+	if (!IsValid(WidgetToFocus)) return;
+	if (ActiveWidget == WidgetToFocus)
 	{
 		if (ActiveWidget->IsVisible()) FocusOnGame();
 		else FocusOnWidget();
@@ -172,7 +172,7 @@ void AHUD_Base::ToggleWidget(UUserWidget* widgetToFocus)
 	else
 	{
 		FocusOnGame();
-		ActiveWidget = widgetToFocus;
+		ActiveWidget = WidgetToFocus;
 		FocusOnWidget();
 	}
 }
@@ -217,9 +217,19 @@ void AHUD_Base::ToggleAbilityUpgradeWidget()
 	ToggleWidget(AbilityUpgradeWidget);
 }
 
+void AHUD_Base::ResetAbilityWidget()
+{
+	AbilityUpgradeWidget->ResetDisplayData();
+}
+
 void AHUD_Base::ToggleAttributesUpgradeWidget()
 {
 	ToggleWidget(AttributesUpgradeWidget);
+}
+
+void AHUD_Base::ResetAttributesWidget()
+{
+	AttributesUpgradeWidget->ResetDisplayData();
 }
 
 void AHUD_Base::TogglePauseWidget()

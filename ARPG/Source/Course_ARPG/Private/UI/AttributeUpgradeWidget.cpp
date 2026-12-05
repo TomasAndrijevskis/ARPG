@@ -46,6 +46,18 @@ void UAttributeUpgradeWidget::HandleVisibilityChanged(ESlateVisibility Vis)
 }
 
 
+void UAttributeUpgradeWidget::ResetDisplayData()
+{
+	for (const auto& ChildrenSlot : VerticalBox_Slots->GetAllChildren())
+	{
+		if (UAttributeUpgradeSlot* AttributeSlot = Cast<UAttributeUpgradeSlot>(ChildrenSlot))
+		{
+			AttributeSlot->ResetDisplayData();
+		}
+	}
+}
+
+
 void UAttributeUpgradeWidget::OnHeaderCreated()
 {
 	if (InfoHeaderWidgetRef) InfoHeaderWidgetRef->Init(EUpgradePointType::Attributes);

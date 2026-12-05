@@ -13,6 +13,7 @@ class UTextBlock;
 class UHorizontalBox;
 class AMainCharacter_Base;
 class UButton;
+class UAbilityComponent_Player;
 
 UCLASS()
 class COURSE_ARPG_API UAbilityUpgradeSlotWidget : public UUserWidget
@@ -22,13 +23,9 @@ class COURSE_ARPG_API UAbilityUpgradeSlotWidget : public UUserWidget
 public:
 	
 	UFUNCTION()
-	void RemoveUpgradeDescriptionWidget();
+	void Init(UAbilityComponent_Player* AbilityComp);
 
-	UFUNCTION()
-	void RemoveAbilityDescriptionWidget();
-
-	UFUNCTION()
-	void InitializeAbilityUpgradeSlot(class UAbilityComponent_Player* AbilityComp);
+	void ResetDisplayData();
 	
 protected:
 	
@@ -86,6 +83,12 @@ private:
 
 	UFUNCTION()
 	void HandleUpgradeButtonActions();
+
+	UFUNCTION()
+	void RemoveUpgradeDescriptionWidget();
+
+	UFUNCTION()
+	void RemoveAbilityDescriptionWidget();
 	
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<UDescriptionWidget> AbilityDescriptionClass;

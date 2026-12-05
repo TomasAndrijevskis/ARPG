@@ -201,8 +201,9 @@ void AMainCharacter_Base::ResetAttributes()
 	const int AvailablePoints = LevelComp->GetCurrentAttributePointsAmount();
 	LevelComp->SetAttributePoints(UsedAttributePoints + AvailablePoints);
 	LevelComp->SetUsedAttributePoints(0);
-	AttributesComp->OnAttributesRevertedDelegate.Broadcast();
+	AttributesComp->SetDefaultAttributes();
 	RecalculateAllStats();
+	OnAttributesResetDelegate.Broadcast();
 }
 
 
@@ -216,6 +217,7 @@ void AMainCharacter_Base::ResetAbilities()
 	//PlayerWidgetRef->ClearAbilityFooterPanel();
 	LevelComp->SetAbilityPoints(LevelComp->GetCurrentAbilityPointsAmount() + GetUsedAbilityPoints());
 	SetUsedAbilityPoints(0);
+	OnAbilitiesResetDelegate.Broadcast();
 }
 
 

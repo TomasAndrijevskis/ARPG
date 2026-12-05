@@ -13,6 +13,10 @@ class COURSE_ARPG_API UAbilityUpgradeWidget : public UUpgradeWidget_Base
 {
 	GENERATED_BODY()
 
+public:
+
+	void ResetDisplayData();
+	
 private:
 
 	virtual void CreateUpgradeWidgetBase() override;

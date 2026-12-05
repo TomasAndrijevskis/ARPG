@@ -31,130 +31,6 @@ void AARPG_PlayerController::BeginPlay()
 }
 
 
-void AARPG_PlayerController::SetupInputComponent()
-{
-	Super::SetupInputComponent();
-	if (InputActions)
-	{
-		if (UEnhancedInputComponent* InputComp = Cast<UEnhancedInputComponent>(InputComponent))
-		{
-			if (InputActions->IA_Move)
-			{
-				InputComp->BindAction(InputActions->IA_Move, ETriggerEvent::Triggered, this, &AARPG_PlayerController::HandleMovement);
-			}
-			if (InputActions->IA_Look)
-			{
-				InputComp->BindAction(InputActions->IA_Look, ETriggerEvent::Triggered, this, &AARPG_PlayerController::HandleCamera);
-			}
-			if (InputActions->IA_Roll)
-			{
-				InputComp->BindAction(InputActions->IA_Roll, ETriggerEvent::Started, this, &AARPG_PlayerController::HandleRoll);
-			}
-			if (InputActions->IA_Attack)
-			{
-				InputComp->BindAction(InputActions->IA_Attack, ETriggerEvent::Triggered, this, &AARPG_PlayerController::HandleAttack);
-			}
-			if (InputActions->IA_Lockon)
-			{
-				InputComp->BindAction(InputActions->IA_Lockon, ETriggerEvent::Started, this, &AARPG_PlayerController::HandleLockon);
-			}
-			if (InputActions->IA_Block)
-			{
-				InputComp->BindAction(InputActions->IA_Block, ETriggerEvent::Started, this, &AARPG_PlayerController::HandleBlock);
-				InputComp->BindAction(InputActions->IA_Block, ETriggerEvent::Completed, this, &AARPG_PlayerController::HandleBlock);
-			}
-			if (InputActions->IA_Sprint)
-			{
-				InputComp->BindAction(InputActions->IA_Sprint, ETriggerEvent::Triggered, this, &AARPG_PlayerController::HandleSprint);
-				InputComp->BindAction(InputActions->IA_Sprint, ETriggerEvent::Completed, this, &AARPG_PlayerController::HandleSprint);
-			}
-			if (InputActions->IA_PauseMenu)
-			{
-				InputComp->BindAction(InputActions->IA_PauseMenu, ETriggerEvent::Started, this, &AARPG_PlayerController::TogglePauseWidget);
-			}
-			if (InputActions->IA_Interact)
-			{
-				InputComp->BindAction(InputActions->IA_Interact, ETriggerEvent::Started, this, &AARPG_PlayerController::Interact);
-			}
-			//Test
-			if (InputActions->IA_TakeDamage)
-			{
-				InputComp->BindAction(InputActions->IA_TakeDamage, ETriggerEvent::Started, this, &AARPG_PlayerController::HandleTakeDamage);
-			}
-			if (InputActions->IA_AddXP)
-			{
-				InputComp->BindAction(InputActions->IA_AddXP, ETriggerEvent::Started, this, &AARPG_PlayerController::HandleAddXP);
-			}
-		}
-	}
-}
-
-
-void AARPG_PlayerController::HandleMovement(const FInputActionValue& Value)
-{
-	if (!PlayerRef) return;
-	FVector2D MoveValue = Value.Get<FVector2D>();
-	PlayerRef->HandleForwardMovementInput(MoveValue.Y);
-	PlayerRef->HandleSideMovementInput(MoveValue.X);
-}
-
-
-void AARPG_PlayerController::HandleCamera(const FInputActionValue& Value)
-{
-	FVector2D LookValue = Value.Get<FVector2D>();
-	this->AddYawInput(LookValue.X);
-	this->AddPitchInput(LookValue.Y);
-}
-
-
-void AARPG_PlayerController::HandleRoll()
-{
-	if (!PlayerRef) return;
-	PlayerRef->Roll();
-}
-
-
-void AARPG_PlayerController::HandleAttack()
-{
-	if (!PlayerRef) return;
-	PlayerRef->Attack();
-}
-
-
-void AARPG_PlayerController::HandleLockon()
-{
-	if (!PlayerRef) return;
-	PlayerRef->Lockon();
-}
-
-
-void AARPG_PlayerController::HandleSprint(const FInputActionValue& Value)
-{
-	if (!PlayerRef) return;
-	PlayerRef->Sprint(Value.Get<bool>());
-}
-
-
-void AARPG_PlayerController::HandleBlock(const FInputActionValue& Value)
-{
-	if (!PlayerRef) return;
-	PlayerRef->Block(Value.Get<bool>());
-}
-
-
-void AARPG_PlayerController::HandleAddXP()
-{
-	if (!PlayerRef) return;
-	PlayerRef->AddXP();
-}
-
-void AARPG_PlayerController::HandleTakeDamage()
-{
-	if (!PlayerRef) return;
-	PlayerRef->TakeDamage();
-}
-
-
 void AARPG_PlayerController::OnPossess(APawn* aPawn)
 {
 	Super::OnPossess(aPawn);
@@ -193,6 +69,11 @@ void AARPG_PlayerController::CreateHUD()
 		HUD->AssignPlayerRef();
 		HUD->CreatePlayerWidget();
 		HUD->CreateGameMenuWidgets();
+		if (PlayerRef)
+		{
+			PlayerRef->OnAttributesResetDelegate.AddUObject(HUD, &AHUD_Base::ResetAttributesWidget);
+			PlayerRef->OnAbilitiesResetDelegate.AddUObject(HUD, &AHUD_Base::ResetAbilityWidget);
+		}
 	}
 }
 
@@ -323,7 +204,134 @@ void AARPG_PlayerController::QuitGame() const
 	UKismetSystemLibrary::QuitGame(GetWorld(), UGameplayStatics::GetPlayerController(GetWorld(), 0), EQuitPreference::Quit, false);
 }
 
+
 void AARPG_PlayerController::SetInteractable(IInteractable* InteractableRef)
 {
 	CurrentInteractable = InteractableRef;
+}
+
+
+
+
+void AARPG_PlayerController::SetupInputComponent()
+{
+	Super::SetupInputComponent();
+	if (InputActions)
+	{
+		if (UEnhancedInputComponent* InputComp = Cast<UEnhancedInputComponent>(InputComponent))
+		{
+			if (InputActions->IA_Move)
+			{
+				InputComp->BindAction(InputActions->IA_Move, ETriggerEvent::Triggered, this, &AARPG_PlayerController::HandleMovement);
+			}
+			if (InputActions->IA_Look)
+			{
+				InputComp->BindAction(InputActions->IA_Look, ETriggerEvent::Triggered, this, &AARPG_PlayerController::HandleCamera);
+			}
+			if (InputActions->IA_Roll)
+			{
+				InputComp->BindAction(InputActions->IA_Roll, ETriggerEvent::Started, this, &AARPG_PlayerController::HandleRoll);
+			}
+			if (InputActions->IA_Attack)
+			{
+				InputComp->BindAction(InputActions->IA_Attack, ETriggerEvent::Triggered, this, &AARPG_PlayerController::HandleAttack);
+			}
+			if (InputActions->IA_Lockon)
+			{
+				InputComp->BindAction(InputActions->IA_Lockon, ETriggerEvent::Started, this, &AARPG_PlayerController::HandleLockon);
+			}
+			if (InputActions->IA_Block)
+			{
+				InputComp->BindAction(InputActions->IA_Block, ETriggerEvent::Started, this, &AARPG_PlayerController::HandleBlock);
+				InputComp->BindAction(InputActions->IA_Block, ETriggerEvent::Completed, this, &AARPG_PlayerController::HandleBlock);
+			}
+			if (InputActions->IA_Sprint)
+			{
+				InputComp->BindAction(InputActions->IA_Sprint, ETriggerEvent::Triggered, this, &AARPG_PlayerController::HandleSprint);
+				InputComp->BindAction(InputActions->IA_Sprint, ETriggerEvent::Completed, this, &AARPG_PlayerController::HandleSprint);
+			}
+			if (InputActions->IA_PauseMenu)
+			{
+				InputComp->BindAction(InputActions->IA_PauseMenu, ETriggerEvent::Started, this, &AARPG_PlayerController::TogglePauseWidget);
+			}
+			if (InputActions->IA_Interact)
+			{
+				InputComp->BindAction(InputActions->IA_Interact, ETriggerEvent::Started, this, &AARPG_PlayerController::Interact);
+			}
+			//Test
+			if (InputActions->IA_TakeDamage)
+			{
+				InputComp->BindAction(InputActions->IA_TakeDamage, ETriggerEvent::Started, this, &AARPG_PlayerController::HandleTakeDamage);
+			}
+			if (InputActions->IA_AddXP)
+			{
+				InputComp->BindAction(InputActions->IA_AddXP, ETriggerEvent::Started, this, &AARPG_PlayerController::HandleAddXP);
+			}
+		}
+	}
+}
+
+
+void AARPG_PlayerController::HandleMovement(const FInputActionValue& Value)
+{
+	if (!PlayerRef) return;
+	FVector2D MoveValue = Value.Get<FVector2D>();
+	PlayerRef->HandleForwardMovementInput(MoveValue.Y);
+	PlayerRef->HandleSideMovementInput(MoveValue.X);
+}
+
+
+void AARPG_PlayerController::HandleCamera(const FInputActionValue& Value)
+{
+	FVector2D LookValue = Value.Get<FVector2D>();
+	this->AddYawInput(LookValue.X);
+	this->AddPitchInput(LookValue.Y);
+}
+
+
+void AARPG_PlayerController::HandleRoll()
+{
+	if (!PlayerRef) return;
+	PlayerRef->Roll();
+}
+
+
+void AARPG_PlayerController::HandleAttack()
+{
+	if (!PlayerRef) return;
+	PlayerRef->Attack();
+}
+
+
+void AARPG_PlayerController::HandleLockon()
+{
+	if (!PlayerRef) return;
+	PlayerRef->Lockon();
+}
+
+
+void AARPG_PlayerController::HandleSprint(const FInputActionValue& Value)
+{
+	if (!PlayerRef) return;
+	PlayerRef->Sprint(Value.Get<bool>());
+}
+
+
+void AARPG_PlayerController::HandleBlock(const FInputActionValue& Value)
+{
+	if (!PlayerRef) return;
+	PlayerRef->Block(Value.Get<bool>());
+}
+
+
+void AARPG_PlayerController::HandleAddXP()
+{
+	if (!PlayerRef) return;
+	PlayerRef->AddXP();
+}
+
+void AARPG_PlayerController::HandleTakeDamage()
+{
+	if (!PlayerRef) return;
+	PlayerRef->TakeDamage();
 }

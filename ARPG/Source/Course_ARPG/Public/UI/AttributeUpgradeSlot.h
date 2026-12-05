@@ -4,11 +4,10 @@
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "Data/EAttributes.h"
-#include "Components/Button.h"
-#include "Components/TextBlock.h"
 #include "AttributeUpgradeSlot.generated.h"
 
 
+class UTextBlock;
 class AMainCharacter_Base;
 class UMenuButtonBase;
 class UDescriptionWidget;
@@ -21,6 +20,8 @@ class COURSE_ARPG_API UAttributeUpgradeSlot : public UUserWidget
 public:
 
 	void Init(const EAttributes& AttributeToImprove);
+
+	void ResetDisplayData();
 	
 protected:
 	
@@ -41,8 +42,7 @@ private:
 	void OnImproveAttributeClicked();
 	
 	void ImproveAttribute();
-	
-	UFUNCTION()
+
 	void UpdateText(const FString& Name, const float Value);
 
 	void SetAttributeDisplayData();

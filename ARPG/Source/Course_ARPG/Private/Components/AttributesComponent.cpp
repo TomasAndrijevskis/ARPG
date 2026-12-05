@@ -11,7 +11,6 @@ void UAttributesComponent::BeginPlay()
 	{
 		ArrAttributes.Add(Attribute.Key);
 	}
-	OnAttributesRevertedDelegate.AddUObject(this, &UAttributesComponent::SetDefaultAttributes);
 }
 
 
