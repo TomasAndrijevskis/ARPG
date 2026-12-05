@@ -24,8 +24,6 @@ public:
 	virtual void DetectPawn(APawn* DetectedPawn, APawn* PawnToDetect, EEnemyStates NewEnemyState);
 
 	void TrySetupAI();
-
-	void OnConfigLoaded() {bIsConfigLoaded = true;}
 	
 	UBlackboardComponent* GetBlackboardComp() const {return BC ? BC : nullptr;}
 
@@ -46,5 +44,5 @@ private:
 	UPROPERTY()
 	UBlackboardComponent* BC;
 
-	bool bIsConfigLoaded = false;
+	bool bIsBehaviourTreeSetUp = false;
 };

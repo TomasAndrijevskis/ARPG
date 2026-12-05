@@ -86,6 +86,8 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	AEnemyController* GetEnemyController() const {return EnemyController ? EnemyController : nullptr;}
+
+	bool IsConfigLoaded() const {return bIsConfigLoaded;}
 	
 	UPROPERTY(BlueprintReadOnly, EditAnywhere)
 	UTraceComponent* TraceComp;
@@ -118,7 +120,7 @@ protected:
 
 	UFUNCTION()
 	virtual void ReceiveDamage(AActor* DamagedActor, const float Damage, const class UDamageType* DamageType, class AController* InstigatedBy, AActor* DamageCauser);
-
+	
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<UEnemyHealthBar> HealthBarWidgetClass;
 
@@ -160,4 +162,6 @@ private:
 	
 	UPROPERTY(VisibleAnywhere)
 	bool bCanApplyDamage = true;
+	
+	bool bIsConfigLoaded = false;
 };

@@ -27,9 +27,15 @@ void AEnemyController::OnPossess(APawn* aPawn)
 }
 
 
+void AEnemyController::TrySetupAI()
+{
+	if (OwnerRef && OwnerRef->IsConfigLoaded()) SetupAI();
+}
+
+
 void AEnemyController::SetupAI()
 {
-	if (!OwnerRef) return;
+	if (!OwnerRef || bIsBehaviourTreeSetUp) return;
 	if (RunBehaviorTree(OwnerRef->GetBehaviorTree()))
 	{
 		BC = GetBlackboardComponent();
@@ -41,6 +47,7 @@ void AEnemyController::SetupAI()
 			const EEnemyStates InitialState = OwnerRef->GetInitialState();
 			BC->SetValueAsEnum(TEXT("CurrentState"), static_cast<uint8>(InitialState));
 			if (InitialState == EEnemyStates::Patrol) BC->SetValueAsBool(TEXT("IsPatrolling"), true);
+			bIsBehaviourTreeSetUp = true;
 		}
 	}
 }
@@ -59,11 +66,6 @@ void AEnemyController::DetectPawn(APawn* DetectedPawn, APawn* PawnToDetect, EEne
 		if (CurrentState == EEnemyStates::GoingBack) BC->SetValueAsBool(TEXT("IsGoingBack"), false);
 		BC->SetValueAsEnum(TEXT("CurrentState"), static_cast<uint8>(NewEnemyState));
 	}
-}
-
-void AEnemyController::TrySetupAI()
-{
-	if (OwnerRef && bIsConfigLoaded) SetupAI();
 }
 
 
