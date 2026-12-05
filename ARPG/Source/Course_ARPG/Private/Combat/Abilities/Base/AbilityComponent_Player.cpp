@@ -106,7 +106,6 @@ void UAbilityComponent_Player::UpgradeAbility()
 		int AvailablePoints = LevelComp->GetCurrentAbilityPointsAmount();
 		if (AvailablePoints <= 0) return;
 		const int PointsRequired = GetRequiredUpgradePoints();
-		UE_LOG(LogTemp, Error, TEXT("Require: %i"), PointsRequired);
 		if (AvailablePoints >= PointsRequired && PointsRequired > 0)
 		{
 			AvailablePoints -= PointsRequired;

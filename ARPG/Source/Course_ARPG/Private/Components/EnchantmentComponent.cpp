@@ -29,7 +29,7 @@ void UEnchantmentComponent::HandleEffectChange(EEffects NewEffect)
 		CurrentEnchantmentEffect = NewEffect;
 		CurrentEnchantmentDamageType = Data->DamageType;
 		ChangeParticle(Data->EnchantmentEffect);
-		if (Data->HasProjectile) ChangeProjectile(Data->Projectile);
+		ChangeProjectile(Data->HasProjectile, Data->Projectile);
 	}
 }
 
@@ -100,13 +100,14 @@ void UEnchantmentComponent::ChangeParticle(const TObjectPtr<UFXSystemAsset>& New
 }
 
 
-void UEnchantmentComponent::ChangeProjectile(const TSubclassOf<AActor>& NewProjectile) const
+void UEnchantmentComponent::ChangeProjectile(bool HasProjectile, const TSubclassOf<AActor>& NewProjectile) const
 {
 	if (const ACharacter* Owner = Cast<ACharacter>(GetOwner()))
 	{
 		if (UCombatComponent_LongRange* CombatComp = Owner->FindComponentByClass<UCombatComponent_LongRange>())
 		{
-			CombatComp->ChangeProjectileClass(NewProjectile);
+			if (HasProjectile) CombatComp->ChangeProjectileClass(NewProjectile);
+			else CombatComp->RevertBaseProjectileClass();
 		}
 	}
 }

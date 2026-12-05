@@ -43,7 +43,7 @@ private:
 	
 	void ChangeParticle(const TObjectPtr<UFXSystemAsset>& NewEnchantment);
 
-	void ChangeProjectile(const TSubclassOf<AActor>& NewProjectile) const;
+	void ChangeProjectile(bool HasProjectile, const TSubclassOf<AActor>& NewProjectile) const;
 	
 	void CreateDefaultParticles(EEnchantmentFXType Type);
 	

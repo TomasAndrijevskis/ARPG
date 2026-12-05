@@ -25,7 +25,7 @@ void UAbilityUpgradeSlotWidget::ResetDisplayData()
 	SetUpgradeButtonText(false);
 	SetAbilityIconEnabled();
 	SetRequiredPointsText();
-	Button_UpgradeAbility->SetIsEnabled(true);
+	SetupButtonCallbacks();
 }
 
 
@@ -36,6 +36,7 @@ void UAbilityUpgradeSlotWidget::SetupButtonCallbacks()
 		Button_UpgradeAbility->OnButtonClickedDelegate.AddUniqueDynamic(this, &UAbilityUpgradeSlotWidget::UpgradeAbility);
 		HandleUpgradeButtonActions();
 		if (AbilityComp_Ref->IsAbilityMaxLevel()) Button_UpgradeAbility->SetIsEnabled(false);
+		else Button_UpgradeAbility->SetIsEnabled(true);
 	}
 	if (Button_AbilityIcon)
 	{
@@ -53,15 +54,15 @@ void UAbilityUpgradeSlotWidget::HandleUpgradeButtonActions()
 	{
 		Button_UpgradeAbility->OnButtonHoveredDelegate.Clear();
 		Button_UpgradeAbility->OnButtonUnhoveredDelegate.Clear();
-		Button_UpgradeAbility->OnButtonHoveredDelegate.AddDynamic(this, &UAbilityUpgradeSlotWidget::CreateUpgradeDescriptionWidget);
-		Button_UpgradeAbility->OnButtonUnhoveredDelegate.AddDynamic(this, &UAbilityUpgradeSlotWidget::RemoveUpgradeDescriptionWidget);
+		Button_UpgradeAbility->OnButtonHoveredDelegate.AddUniqueDynamic(this, &UAbilityUpgradeSlotWidget::CreateUpgradeDescriptionWidget);
+		Button_UpgradeAbility->OnButtonUnhoveredDelegate.AddUniqueDynamic(this, &UAbilityUpgradeSlotWidget::RemoveUpgradeDescriptionWidget);
 	}
 	else
 	{
 		Button_UpgradeAbility->OnButtonHoveredDelegate.Clear();
 		Button_UpgradeAbility->OnButtonUnhoveredDelegate.Clear();
-		Button_UpgradeAbility->OnButtonHoveredDelegate.AddDynamic(this, &UAbilityUpgradeSlotWidget::CreateAbilityDescriptionWidget);
-		Button_UpgradeAbility->OnButtonUnhoveredDelegate.AddDynamic(this, &UAbilityUpgradeSlotWidget::RemoveAbilityDescriptionWidget);
+		Button_UpgradeAbility->OnButtonHoveredDelegate.AddUniqueDynamic(this, &UAbilityUpgradeSlotWidget::CreateAbilityDescriptionWidget);
+		Button_UpgradeAbility->OnButtonUnhoveredDelegate.AddUniqueDynamic(this, &UAbilityUpgradeSlotWidget::RemoveAbilityDescriptionWidget);
 	}
 }
 
