@@ -74,6 +74,6 @@ float UCombatComponent_LongRange::GetElementalDamageModificator() const
 }
 
 
-void UCombatComponent_LongRange::ChangeProjectileClass(const TSubclassOf<AActor> &NewProjectileClass){CurrentProjectileClass = NewProjectileClass;}
+void UCombatComponent_LongRange::ChangeProjectileClass(const TSubclassOf<AActor>& NewProjectileClass){CurrentProjectileClass = NewProjectileClass;}
 
 void UCombatComponent_LongRange::RevertBaseProjectileClass(){CurrentProjectileClass = BaseProjectileClass;}

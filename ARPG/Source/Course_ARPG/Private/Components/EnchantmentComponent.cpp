@@ -3,6 +3,7 @@
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "Characters/Player/MainCharacter_Base.h"
+#include "Components/CombatComponent_LongRange.h"
 #include "Components/StatsComponent.h"
 #include "Data/Enchantment/EnchantmentDataAsset.h"
 
@@ -23,11 +24,12 @@ void UEnchantmentComponent::HandleEffectChange(EEffects NewEffect)
 {
 	if (CurrentEnchantmentEffect == NewEffect) return;
 	if (!EnchantmentData) return;
-	if (const FEnchantmentData* Data = EnchantmentData->EnchantmentData.Find(NewEffect))
+	if (FEnchantmentData* Data = EnchantmentData->EnchantmentData.Find(NewEffect))
 	{
 		CurrentEnchantmentEffect = NewEffect;
 		CurrentEnchantmentDamageType = Data->DamageType;
 		ChangeParticle(Data->EnchantmentEffect);
+		if (Data->HasProjectile) ChangeProjectile(Data->Projectile);
 	}
 }
 
@@ -93,6 +95,18 @@ void UEnchantmentComponent::ChangeParticle(const TObjectPtr<UFXSystemAsset>& New
 				ParticleComponent->SetTemplate(Particle);
 				ParticleComponent->ActivateSystem(true);
 			}
+		}
+	}
+}
+
+
+void UEnchantmentComponent::ChangeProjectile(const TSubclassOf<AActor>& NewProjectile) const
+{
+	if (const ACharacter* Owner = Cast<ACharacter>(GetOwner()))
+	{
+		if (UCombatComponent_LongRange* CombatComp = Owner->FindComponentByClass<UCombatComponent_LongRange>())
+		{
+			CombatComp->ChangeProjectileClass(NewProjectile);
 		}
 	}
 }

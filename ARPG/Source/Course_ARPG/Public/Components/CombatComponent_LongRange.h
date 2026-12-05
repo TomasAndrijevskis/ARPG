@@ -17,7 +17,7 @@ public:
 
 	virtual void PlayerComboAttack() override;
 
-	void ChangeProjectileClass(const TSubclassOf<AActor> &NewProjectileClass);
+	void ChangeProjectileClass(const TSubclassOf<AActor>& NewProjectileClass);
 
 	void RevertBaseProjectileClass();
 	
